@@ -7,6 +7,17 @@ const $ = s => document.querySelector(s);
 const messagesEl = $('#messages');
 const welcome = $('#welcome');
 const promptEl = $('#prompt');
+
+const ORBITA_DRAFT_PREFIX = '#orbita-prompt=';
+let pendingOrbitaDraft = '';
+if (window.location.hash.startsWith(ORBITA_DRAFT_PREFIX)) {
+  try {
+    pendingOrbitaDraft = decodeURIComponent(window.location.hash.slice(ORBITA_DRAFT_PREFIX.length)).trim().slice(0, 4000);
+  } catch {
+    pendingOrbitaDraft = '';
+  }
+  window.history.replaceState(null, '', window.location.pathname + window.location.search);
+}
 const sendBtn = $('#sendBtn');
 const fileInput = $('#fileInput');
 const attachBtn = $('#attachBtn');
@@ -1138,6 +1149,15 @@ async function loadCloudChats() {
   else newChat();
 }
 
+function applyOrbitaDraft() {
+  if (!pendingOrbitaDraft) return;
+  promptEl.value = pendingOrbitaDraft;
+  pendingOrbitaDraft = '';
+  resizeInput();
+  promptEl.focus();
+  showToast('Bozza da Orbita Studio: controllala prima di inviarla.');
+}
+
 async function handleAuthChange(session) {
   const nextUser = session?.user || null;
   const previousId = currentUser?.id || null;
@@ -1149,6 +1169,7 @@ async function handleAuthChange(session) {
 
   if (previousId === nextId) {
     resizeInput();
+    applyOrbitaDraft();
     return;
   }
 
@@ -1169,6 +1190,7 @@ async function handleAuthChange(session) {
   }
 
   resizeInput();
+  applyOrbitaDraft();
 }
 
 function readFileAsBase64(file) {
