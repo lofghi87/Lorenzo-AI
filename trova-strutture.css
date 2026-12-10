@@ -1,0 +1,27 @@
+:root { --ink:#173b33; --muted:#52645d; --paper:#f6f3eb; --card:#fffdf8; --accent:#b87554; --line:#dcd8ce; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    header { background:var(--ink); color:#fff; padding:1.6rem max(1.2rem,calc((100vw - 980px)/2)); }
+    header p { margin:.25rem 0 0; color:#d5e0d9; }
+    main { width:min(980px,calc(100% - 2rem)); margin:2rem auto 4rem; }
+    .notice { border-left:4px solid var(--accent); background:#fff8f1; padding:1rem 1.15rem; margin-bottom:1.4rem; color:#49382f; }
+    label { display:block; font-weight:700; margin-bottom:.35rem; }
+    textarea { width:100%; min-height:180px; border:1px solid #aeb9b1; border-radius:9px; padding:.75rem; font: .9rem/1.45 ui-monospace,monospace; }
+    .input-card { background:var(--card); padding:1rem; border:1px solid var(--line); border-radius:14px; }
+    button,.button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; margin-top:.75rem; padding:.65rem 1rem; border:0; border-radius:9px; background:var(--ink); color:#fff; text-decoration:none; font:inherit; font-weight:700; cursor:pointer; }
+    .status { min-height:1.6rem; color:var(--muted); margin:1rem 0; }
+    .results { display:grid; gap:1rem; }
+    article { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1.15rem; }
+    article h2 { font-size:1.2rem; margin:0 0 .4rem; }
+    .meta { color:var(--muted); margin:.15rem 0; }
+    .interest { color:#6b4938; font-weight:650; }
+    .flag { display:inline-block; margin:.6rem 0; padding:.2rem .55rem; background:#f7e9df; color:#573d30; border-radius:999px; font-size:.85rem; }
+    .links { display:flex; gap:.75rem; flex-wrap:wrap; }
+    .links a { color:var(--ink); font-weight:650; }
+    details { margin-top:.7rem; }
+    summary { cursor:pointer; font-weight:700; }
+    .prompt { min-height:115px; margin:.6rem 0; }
+    footer { border-top:1px solid var(--line); margin-top:2rem; padding-top:1rem; color:var(--muted); font-size:.9rem; }
+    @media (max-width:620px) { header { padding:1.25rem 1rem; } main { width:calc(100% - 1rem); margin-top:1rem; } .input-card,article { padding:1rem; } button { width:100%; } }
+header { position: relative; }
+.backlink { display:inline-block; margin-top:.8rem; color:#d5e0d9; font-size:.9rem; text-underline-offset:3px; }
