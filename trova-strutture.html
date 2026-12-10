@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Opportunità web — Orbita Studio</title>
+  <link rel="stylesheet" href="/trova-strutture.css">
+</head>
+<body>
+  <header>
+    <strong>ORBITA STUDIO · STRUMENTO DI RICERCA</strong>
+    <p>Importa schede verificate e individua richieste pubbliche esplicite</p>
+    <a class="backlink" href="/orbita-studio.html">← Torna a Orbita Studio</a>
+  </header>
+  <main>
+    <div class="notice"><strong>Ricerca manuale:</strong> incolla solo informazioni da fonti pubbliche che hai controllato. Un campo sito vuoto non prova che la struttura sia senza sito o interessata a comprarne uno. L'interesse viene indicato come esplicito soltanto se inserisci un annuncio pubblico che lo dichiara e la relativa fonte. Il prototipo non interroga servizi esterni e non invia messaggi.</div>
+    <section class="input-card">
+      <label for="csv-file">Carica un CSV compilato manualmente</label>
+      <input id="csv-file" type="file" accept=".csv,text/csv">
+      <small>Il file viene letto solo in questa scheda del browser; non viene inviato né salvato.</small>
+      <label for="records">Elenco con colonne separate da punto e virgola</label>
+      <textarea id="records" spellcheck="false" placeholder="nome;tipo;comune;sito;fonte;camere;posti letto;data fonte consultata&#10;B&amp;B Esempio;bed &amp; breakfast;Cervia;;https://esempio.invalid;2;4;2026-12-10"></textarea>
+      <small>Colonne: nome; tipo; comune; sito; fonte struttura; camere; posti letto; data fonte; segnale pubblico esplicito di richiesta sito; fonte del segnale; data del segnale. Le ultime tre sono facoltative: compila il segnale solo se una fonte pubblica dice chiaramente che cercano un sito. Non inserire il carattere ; dentro i campi.</small>
+      <button id="build" type="button">Prepara le schede</button>
+    </section>
+    <p id="status" class="status" role="status" aria-live="polite">I dati restano in questa scheda del browser; non vengono salvati né trasmessi.</p>
+    <section id="results" class="results" aria-label="Schede da verificare"></section>
+    <footer>
+      Se usi dati di <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>, mantieni l'attribuzione © OpenStreetMap contributors e rispetta la <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noreferrer">licenza ODbL</a>. Il prototipo non raccoglie contatti, non crea siti e non integra pagamenti.
+    </footer>
+  </main>
+  <script src="/trova-strutture.js" defer></script>
+</body>
+</html>
+
