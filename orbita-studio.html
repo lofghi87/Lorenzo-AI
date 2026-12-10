@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <meta name="description" content="Orbita Studio crea pagine web vetrina essenziali per piccole strutture ricettive, con contenuti approvati e file consegnati al cliente.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Orbita Studio — Siti semplici per l’ospitalità">
+  <meta property="og:description" content="Una presenza web chiara, curata e facile da gestire per piccole strutture ricettive.">
+  <title>Orbita Studio — Siti semplici per l’ospitalità</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17241f;
+      --muted: #647069;
+      --paper: #f5f3ed;
+      --white: #fffefa;
+      --line: #dedfd5;
+      --green: #355f4b;
+      --green-dark: #244735;
+      --mint: #dce8dd;
+      --orange: #e48d5b;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--sans); }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; min-height: 82px; border-bottom: 1px solid rgba(23,36,31,.1); }
+    .brand { display: inline-flex; gap: 11px; align-items: center; text-decoration: none; font-weight: 720; letter-spacing: -.04em; font-size: 19px; }
+    .brand-mark { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 50%; color: white; background: var(--green); }
+    .brand-mark svg { width: 21px; height: 21px; }
+    .brand small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 500; letter-spacing: .03em; }
+    nav { display: flex; align-items: center; gap: 30px; }
+    nav a { color: #48554e; font-size: 13px; text-decoration: none; }
+    nav a:hover { color: var(--green-dark); }
+    .nav-cta { padding: 11px 16px; border: 1px solid var(--green); border-radius: 999px; color: var(--green-dark); font-weight: 650; }
+    .hero { display: grid; grid-template-columns: 1.08fr .92fr; align-items: center; gap: 44px; padding-block: 84px 86px; }
+    .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--green); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .eyebrow::before { width: 22px; height: 1px; background: var(--orange); content: ""; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 650px; margin-block: 22px 18px; font-family: var(--serif); font-size: clamp(48px, 6.6vw, 82px); font-weight: 500; letter-spacing: -.055em; line-height: .99; }
+    h1 em { color: var(--green); font-weight: 500; }
+    .hero-copy { max-width: 525px; color: var(--muted); font-size: 17px; line-height: 1.75; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 12px; padding: 0 19px; border: 1px solid var(--green); border-radius: 999px; background: var(--green); color: white; font-size: 13px; font-weight: 650; text-decoration: none; transition: transform .18s, background .18s; }
+    .button:hover { transform: translateY(-2px); background: var(--green-dark); }
+    .button.secondary { background: transparent; color: var(--green-dark); }
+    .button.secondary:hover { background: var(--mint); }
+    .arrow { font-size: 17px; }
+    .hero-art { position: relative; min-height: 425px; display: grid; place-items: center; }
+    .orbit { position: absolute; width: min(410px, 90%); aspect-ratio: 1; border: 1px solid rgba(53,95,75,.22); border-radius: 50%; transform: rotate(-24deg) scaleY(.55); }
+    .orbit::after { position: absolute; inset: 18px; border: 1px dashed rgba(53,95,75,.24); border-radius: inherit; content: ""; }
+    .orbit-dot { position: absolute; top: 12%; right: 18%; width: 13px; height: 13px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 7px rgba(228,141,91,.12); }
+    .mock-site { position: relative; z-index: 1; width: min(350px, 84%); overflow: hidden; border: 1px solid rgba(23,36,31,.1); border-radius: 14px; background: var(--white); box-shadow: 0 30px 70px rgba(35,52,41,.16); transform: rotate(2deg); }
+    .mock-top { display: flex; align-items: center; justify-content: space-between; padding: 15px 18px; border-bottom: 1px solid #ecece4; font-size: 9px; }
+    .mock-brand { font-weight: 750; letter-spacing: .08em; }
+    .mock-links { color: #778078; word-spacing: 12px; }
+    .mock-photo { position: relative; height: 176px; overflow: hidden; background: linear-gradient(160deg, #b3c9b0 0%, #d8ddbf 42%, #d3a77f 43%, #c88965 74%, #66816d 75%); }
+    .mock-photo::before { position: absolute; right: 7%; bottom: -34%; width: 68%; height: 87%; border-radius: 50% 50% 0 0; background: linear-gradient(90deg, #fff4d8, #e8d8b7); content: ""; box-shadow: -90px 20px 0 -12px rgba(255,244,216,.7); }
+    .mock-photo::after { position: absolute; right: 18%; bottom: 8%; width: 27%; height: 46%; border-radius: 48% 48% 0 0; background: #7a9a7e; content: ""; }
+    .mock-content { padding: 22px; }
+    .mock-label { margin-bottom: 8px; color: var(--green); font-size: 8px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    .mock-content h2 { margin-bottom: 8px; font-family: var(--serif); font-size: 25px; font-weight: 500; letter-spacing: -.03em; }
+    .mock-content p { max-width: 230px; margin-bottom: 15px; color: #737d74; font-size: 9px; line-height: 1.6; }
+    .mock-pill { display: inline-flex; padding: 7px 10px; border-radius: 999px; color: white; background: var(--green); font-size: 8px; }
+    .art-note { position: absolute; right: 0; bottom: 5%; color: #718075; font-size: 10px; }
+    .trust-row { display: flex; flex-wrap: wrap; gap: 26px; padding-block: 23px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: #657069; font-size: 11px; }
+    .trust-row span { display: inline-flex; align-items: center; gap: 8px; }
+    .trust-row b { color: var(--green); font-size: 15px; }
+    .section { padding-block: 95px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 36px; }
+    .section-head h2 { max-width: 540px; margin: 12px 0 0; font-family: var(--serif); font-size: clamp(35px, 4vw, 52px); font-weight: 500; letter-spacing: -.045em; line-height: 1.05; }
+    .section-head p { max-width: 350px; margin-bottom: 3px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card { min-height: 205px; padding: 25px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,254,250,.72); }
+    .card-icon { display: grid; width: 38px; height: 38px; margin-bottom: 26px; place-items: center; border-radius: 11px; color: var(--green); background: var(--mint); font-family: var(--serif); font-size: 20px; }
+    .card h3 { margin-bottom: 9px; font-size: 15px; }
+    .card p { max-width: 280px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .process { display: grid; grid-template-columns: .85fr 1.15fr; gap: 70px; padding: 50px; border-radius: 17px; background: #203d2f; color: white; }
+    .process h2 { margin: 13px 0; font-family: var(--serif); font-size: clamp(34px, 4vw, 49px); font-weight: 500; letter-spacing: -.04em; line-height: 1.04; }
+    .process-intro { max-width: 315px; margin: 0; color: #c4d2c8; font-size: 13px; line-height: 1.7; }
+    .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 30px; }
+    .step { padding-top: 15px; border-top: 1px solid rgba(255,255,255,.25); }
+    .step b { display: block; margin-bottom: 7px; color: #e2a982; font-size: 10px; letter-spacing: .1em; }
+    .step h3 { margin-bottom: 6px; font-size: 13px; }
+    .step p { margin: 0; color: #c4d2c8; font-size: 11px; line-height: 1.65; }
+    .sample { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+    .sample-panel { position: relative; min-height: 300px; overflow: hidden; border-radius: 16px; background: #dce8dd; }
+    .sample-panel::before { position: absolute; left: 12%; bottom: -34%; width: 72%; height: 112%; border-radius: 52% 52% 0 0; background: linear-gradient(90deg,#f8f2e3,#eddfc5); content: ""; box-shadow: -105px 26px 0 -16px rgba(255,251,239,.8); }
+    .sample-panel::after { position: absolute; right: 16%; bottom: 0; width: 28%; height: 60%; border-radius: 45% 45% 0 0; background: linear-gradient(180deg,#8ca88b,#53745d); content: ""; }
+    .sample-stamp { position: absolute; z-index: 1; top: 22px; left: 22px; padding: 8px 11px; border: 1px solid rgba(23,36,31,.16); border-radius: 999px; color: var(--green-dark); background: rgba(255,254,250,.7); font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .sample-copy h2 { margin: 12px 0 15px; font-family: var(--serif); font-size: clamp(34px, 4vw, 49px); font-weight: 500; letter-spacing: -.045em; line-height: 1.05; }
+    .sample-copy p { color: var(--muted); font-size: 14px; line-height: 1.75; }
+    .list { display: grid; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; color: #4b5c51; font-size: 12px; }
+    .list li::before { margin-right: 9px; color: var(--green); content: "✓"; font-weight: 800; }
+    .cta-band { display: flex; align-items: center; justify-content: space-between; gap: 25px; margin-block: 30px 90px; padding: 38px 42px; border: 1px solid var(--line); border-radius: 15px; background: var(--white); }
+    .cta-band h2 { margin: 0 0 7px; font-family: var(--serif); font-size: 31px; font-weight: 500; letter-spacing: -.04em; }
+    .cta-band p { margin: 0; color: var(--muted); font-size: 12px; }
+    footer { padding-block: 24px 32px; border-top: 1px solid var(--line); color: #768078; font-size: 10px; }
+    .footer-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .footer-brand { color: var(--ink); font-size: 12px; font-weight: 700; }
+    :focus-visible { outline: 3px solid #dd8958; outline-offset: 3px; }
+    @media (max-width: 800px) {
+      .hero { grid-template-columns: 1fr; gap: 10px; padding-block: 64px 60px; }
+      .hero-art { min-height: 350px; }
+      .section { padding-block: 70px; }
+      .process { grid-template-columns: 1fr; gap: 32px; padding: 34px; }
+      .sample { gap: 32px; }
+    }
+    @media (max-width: 600px) {
+      .wrap { width: min(100% - 32px, 1120px); }
+      .topbar { min-height: 68px; }
+      nav { gap: 12px; }
+      nav a:not(.nav-cta) { display: none; }
+      .nav-cta { padding: 9px 12px; font-size: 11px; }
+      h1 { font-size: clamp(46px, 13vw, 66px); }
+      .hero-copy { font-size: 15px; }
+      .hero-art { min-height: 310px; }
+      .mock-site { width: min(315px, 86%); }
+      .mock-photo { height: 140px; }
+      .trust-row { gap: 13px 19px; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 16px; }
+      .cards { grid-template-columns: 1fr; }
+      .card { min-height: 0; }
+      .card-icon { margin-bottom: 18px; }
+      .steps { gap: 19px 16px; }
+      .sample { grid-template-columns: 1fr; }
+      .sample-panel { min-height: 235px; }
+      .cta-band { align-items: flex-start; flex-direction: column; padding: 28px 23px; margin-bottom: 66px; }
+      .cta-band h2 { font-size: 27px; }
+      .footer-row { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .button { transition: none; } }
+  </style>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="#inizio" aria-label="Orbita Studio, pagina iniziale">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-28 12 12)" stroke="currentColor" stroke-width="1.2"/><circle cx="19.8" cy="6.8" r="1.4" fill="#e48d5b"/></svg>
+      </span>
+      <span>Orbita Studio<small>by Lorenzo Poletti</small></span>
+    </a>
+    <nav aria-label="Navigazione principale">
+      <a href="#servizio">Il servizio</a>
+      <a href="#metodo">Come funziona</a>
+      <a class="nav-cta" href="#contatto">Parliamone <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="inizio">
+    <section class="wrap hero">
+      <div>
+        <p class="eyebrow">Siti web per l’ospitalità indipendente</p>
+        <h1>La tua accoglienza,<br><em>anche online.</em></h1>
+        <p class="hero-copy">Una pagina web chiara e curata aiuta gli ospiti a trovare le informazioni essenziali della tua struttura. La progettiamo insieme, partendo da quello che vuoi raccontare.</p>
+        <div class="actions">
+          <a class="button" href="#contatto">Scopri il progetto <span class="arrow" aria-hidden="true">↗</span></a>
+          <a class="button secondary" href="#servizio">Cosa comprende</a>
+        </div>
+      </div>
+      <div class="hero-art" role="img" aria-label="Anteprima illustrata e fittizia di una pagina web per un piccolo bed and breakfast">
+        <div class="orbit"><span class="orbit-dot"></span></div>
+        <article class="mock-site" aria-hidden="true">
+          <div class="mock-top"><span class="mock-brand">CASA LENTA</span><span class="mock-links">La casa Camere Dove siamo</span></div>
+          <div class="mock-photo"></div>
+          <div class="mock-content">
+            <div class="mock-label">Un esempio inventato</div>
+            <h2>Un luogo da vivere piano.</h2>
+            <p>Un soggiorno semplice, fatto di piccoli dettagli e giornate all’aria aperta.</p>
+            <span class="mock-pill">Scopri la casa</span>
+          </div>
+        </article>
+        <span class="art-note">Anteprima grafica · struttura immaginaria</span>
+      </div>
+    </section>
+
+    <div class="wrap trust-row" aria-label="Principi del servizio">
+      <span><b>01</b> Contenuti approvati da te</span>
+      <span><b>02</b> Pagina semplice e responsive</span>
+      <span><b>03</b> File consegnati a te</span>
+    </div>
+
+    <section class="wrap section" id="servizio">
+      <div class="section-head">
+        <div><p class="eyebrow">Una base essenziale</p><h2>Le informazioni giuste, senza complicare il sito.</h2></div>
+        <p>Il progetto parte da testi, immagini e dettagli della struttura forniti e approvati dal titolare.</p>
+      </div>
+      <div class="cards">
+        <article class="card"><span class="card-icon" aria-hidden="true">⌂</span><h3>La struttura</h3><p>Una presentazione della casa, delle camere e dei servizi che vuoi mettere in evidenza.</p></article>
+        <article class="card"><span class="card-icon" aria-hidden="true">↗</span><h3>Informazioni pratiche</h3><p>Posizione, indicazioni e recapiti che gli ospiti possono consultare con facilità.</p></article>
+        <article class="card"><span class="card-icon" aria-hidden="true">✳</span><h3>Un’esperienza semplice</h3><p>Una pagina leggibile da smartphone e computer, con un aspetto coerente con la tua ospitalità.</p></article>
+      </div>
+    </section>
+
+    <section class="wrap process" id="metodo">
+      <div>
+        <p class="eyebrow" style="color:#d9a780">Un percorso chiaro</p>
+        <h2>Dal primo scambio<br>alla tua pagina.</h2>
+        <p class="process-intro">Si definiscono obiettivo e contenuti prima di iniziare. Il sito viene consegnato solo dopo la tua revisione.</p>
+      </div>
+      <div class="steps">
+        <article class="step"><b>PASSO 01</b><h3>Ci conosciamo</h3><p>Capire cosa serve agli ospiti e quali informazioni vuoi condividere.</p></article>
+        <article class="step"><b>PASSO 02</b><h3>Prepariamo la bozza</h3><p>Organizzare i materiali autorizzati in una pagina ordinata e responsive.</p></article>
+        <article class="step"><b>PASSO 03</b><h3>La rivedi</h3><p>Controllare insieme testi, foto, recapiti e funzionamento su più schermi.</p></article>
+        <article class="step"><b>PASSO 04</b><h3>Ricevi i file</h3><p>Consegna dei file del sito e istruzioni per pubblicarlo nell’account scelto.</p></article>
+      </div>
+    </section>
+
+    <section class="wrap section sample">
+      <div class="sample-panel" role="img" aria-label="Illustrazione astratta di una struttura immaginaria">
+        <span class="sample-stamp">Concept dimostrativo</span>
+      </div>
+      <div class="sample-copy">
+        <p class="eyebrow">Un esempio, non un cliente</p>
+        <h2>Un’idea visiva per partire.</h2>
+        <p>Questa anteprima usa una struttura e testi inventati. Serve a mostrare una possibile direzione grafica, non rappresenta un lavoro pubblicato per un’attività reale.</p>
+        <ul class="list">
+          <li>Nessuna recensione o informazione inventata su attività reali</li>
+          <li>Foto e testi finali scelti e approvati dal titolare</li>
+          <li>Preventivo e tempi concordati prima di iniziare</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap cta-band" id="contatto">
+      <div>
+        <h2>Hai in mente una pagina per la tua struttura?</h2>
+        <p>Il progetto è in fase di validazione. Disponibilità, contenuti, costi e tempi si concordano prima di qualsiasi incarico.</p>
+      </div>
+      <a class="button" href="/">Apri Lorenzo AI <span class="arrow" aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <span class="footer-brand">Orbita Studio · by Lorenzo Poletti</span>
+      <span>Concept in fase di validazione · Demo e testi di esempio fittizi</span>
+    </div>
+  </footer>
+</body>
+</html>
