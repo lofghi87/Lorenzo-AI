@@ -16,7 +16,7 @@ function requiredEnv(name) {
 
 async function verifyUser(req) {
   const authorization = String(req.headers.authorization || '');
-  const match = authorization.match(/^Bearer\\s+(.+)$/i);
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
   if (!match) {
     const error = new Error('Accedi al tuo account per continuare.');
     error.statusCode = 401;
