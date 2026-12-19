@@ -15,6 +15,13 @@ module.exports = async function handler(req, res) {
     const priceId = process.env.STRIPE_PREMIUM_PRICE_ID;
     if (!priceId) return res.status(503).json({ error: 'Abbonamento non ancora configurato.' });
 
+    const price = await stripeRequest('prices/' + encodeURIComponent(priceId), null, 'GET');
+    if (!price.active || price.type !== 'recurring' ||
+        price.currency !== 'eur' || Number(price.unit_amount) !== 499 ||
+        price.recurring?.interval !== 'month') {
+      return res.status(503).json({ error: 'Il prezzo Premium deve essere configurato a 4,99 EUR al mese.' });
+    }
+
     const current = await getSubscription(user.id);
     if (['active', 'trialing'].includes(current?.status) && current.current_period_end &&
         Date.parse(current.current_period_end) > Date.now()) {
