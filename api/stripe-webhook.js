@@ -1,7 +1,7 @@
 'use strict';
 
 const crypto = require('crypto');
-const { supabaseRequest } = require('./_lib/billing');
+const { supabaseRequest, stripeRequest } = require('./_lib/billing');
 
 function verifyStripeSignature(rawBody, signature, secret) {
   const parts = String(signature || '').split(',').map(part => part.split('='));
@@ -50,15 +50,17 @@ module.exports = async function handler(req, res) {
           body: JSON.stringify({
             user_id: userId,
             stripe_customer_id: object.customer,
-            stripe_subscription_id: object.subscription || null,
-            status: 'incomplete'
+            stripe_subscription_id: object.subscription || null
           })
         });
       }
     }
 
     if (event.type?.startsWith('customer.subscription.')) {
-      const subscription = object;
+      // Recupera lo stato corrente da Stripe: gli eventi webhook possono arrivare fuori ordine.
+      const subscription = object?.id
+        ? await stripeRequest('subscriptions/' + encodeURIComponent(object.id), null, 'GET')
+        : null;
       const userId = subscription?.metadata?.supabase_user_id;
       if (userId) {
         await supabaseRequest('/rest/v1/premium_subscriptions?on_conflict=user_id', {
