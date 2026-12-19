@@ -125,20 +125,6 @@ button { -webkit-appearance: none; }
 .composer textarea, .composer input { font-size: 16px; }
 .composer textarea { max-height: min(140px, 24dvh); }
 .disclaimer { margin-top: 7px; }
-.pwa-install-button {
-  flex: 0 0 auto;
-  min-height: 34px;
-  padding: 0 12px;
-  border: 1px solid rgba(196,181,253,.35);
-  border-radius: 999px;
-  background: linear-gradient(135deg, rgba(196,181,253,.19), rgba(155,135,245,.1));
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 650;
-  white-space: nowrap;
-  box-shadow: 0 4px 18px rgba(155,135,245,.08);
-}
-.pwa-install-button:hover { border-color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent2); outline-offset: 3px; }
 
 /* iPhone e iPad: barra in alto stabile e compositore sempre ancorato in basso */
@@ -196,9 +182,7 @@ button { -webkit-appearance: none; }
     gap: 5px;
     margin-left: 0;
     justify-self: end;
-  }
-  .top-actions #pwaInstallButton,
-  .top-actions #accountBtn {
+  }  .top-actions #accountBtn {
     flex: 0 0 auto;
     min-width: 0;
     white-space: nowrap;
@@ -209,7 +193,6 @@ button { -webkit-appearance: none; }
     padding: 0 10px;
     font-size: 12px !important;
   }
-  .pwa-install-button { min-height: 32px; padding: 0 9px; font-size: 11px; }
   .chat-area {
     width: 100%;
     padding: 10px max(14px, var(--app-safe-left)) 8px;
@@ -241,7 +224,6 @@ button { -webkit-appearance: none; }
   .topbar { padding-left: 7px; padding-right: 7px; }
   .top-actions { gap: 3px; }
   .top-actions .icon-btn { width: 29px; }
-  .pwa-install-button { padding: 0 7px; font-size: 10px; }
   .model-pill { font-size: 10px; gap: 5px; padding: 7px 8px; }
   .suggestions { grid-template-columns: 1fr; }
   .suggestion { padding: 8px 10px; }
@@ -304,9 +286,7 @@ html.is-standalone body {
   .topbar { grid-template-columns: 30px minmax(0, 1fr) auto; column-gap: 4px; }
   .model-pill { gap: 4px; padding: 6px 7px; font-size: 10px; }
   .top-actions { gap: 3px; }
-  .top-actions #accountBtn { padding: 0 8px; min-width: 58px; }
-  .top-actions #pwaInstallButton { padding: 0 7px; font-size: 10px; }
-}
+  .top-actions #accountBtn { padding: 0 8px; min-width: 58px; }}
 html.is-standalone,
 html.is-standalone body,
 html.is-standalone body * {
