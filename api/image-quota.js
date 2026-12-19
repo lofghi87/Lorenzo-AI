@@ -1,4 +1,6 @@
 const DAILY_IMAGE_LIMIT = 5;
+const PREMIUM_DAILY_IMAGE_LIMIT = 25;
+const { getSubscription, hasPremiumAccess } = require('./_lib/billing');
 const SUPABASE_URL = 'https://bknkgctmpgiuxvahbbzs.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_rZEaUwMU4CCl7kUPdUlvuw_cuX2n9hB';
 
@@ -72,14 +74,18 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    let premium = false;
+    try { premium = hasPremiumAccess(await getSubscription(user.id)); }
+    catch (error) { console.warn('Stato Premium non disponibile: applicato il piano Free.', error.message); }
+    const limit = premium ? PREMIUM_DAILY_IMAGE_LIMIT : DAILY_IMAGE_LIMIT;
     const rows = await usageResponse.json();
     const rawUsed = Number(rows?.[0]?.generation_count || 0);
-    const used = Math.max(0, Math.min(DAILY_IMAGE_LIMIT, rawUsed));
+    const used = Math.max(0, Math.min(limit, rawUsed));
 
     return res.status(200).json({
-      limit: DAILY_IMAGE_LIMIT,
+      limit,
       used,
-      remaining: Math.max(0, DAILY_IMAGE_LIMIT - used),
+      remaining: Math.max(0, limit - used),
       resetsAt: resetAt
     });
   } catch (error) {
