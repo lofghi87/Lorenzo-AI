@@ -5,6 +5,12 @@
   const $ = id => document.getElementById(id);
   const message = value => { $('pageMessage').textContent = value || ''; };
   let session = null;
+  let billingConfigured = false;
+
+  function syncUpgradeButton() {
+    $('subscribeButton').hidden = !session?.access_token;
+    $('subscribeButton').disabled = !session?.access_token || !billingConfigured;
+  }
 
   async function authorizedPost(path) {
     if (!session?.access_token) {
@@ -27,18 +33,20 @@
         fetch('/api/billing-config', { cache: 'no-store' })
       ]);
       session = data.session;
+      syncUpgradeButton();
       const config = await configResponse.json().catch(() => ({}));
-      if (config.configured && Number.isFinite(config.unitAmount)) {
+      billingConfigured = Boolean(config.configured && Number.isFinite(config.unitAmount));
+      if (billingConfigured) {
         const amount = new Intl.NumberFormat('it-IT', {
           style: 'currency', currency: config.currency || 'EUR'
         }).format(config.unitAmount / 100);
         $('premiumPrice').innerHTML = amount + ' <small>/ mese</small>';
         $('subscribeButton').textContent = 'Passa a Premium';
-        $('subscribeButton').disabled = false;
+        syncUpgradeButton();
       } else {
         $('premiumPrice').textContent = 'In configurazione';
         $('subscribeButton').textContent = 'Abbonamento non disponibile';
-        $('subscribeButton').disabled = true;
+        syncUpgradeButton();
       }
 
       if (session?.access_token) {
@@ -70,9 +78,18 @@
         message('Pagamento annullato. Non è stato attivato alcun abbonamento.');
       }
     } catch (error) {
+      syncUpgradeButton();
       message(error.message || 'Impossibile caricare le informazioni del piano.');
     }
   }
+
+  client.auth.onAuthStateChange((_event, nextSession) => {
+    session = nextSession;
+    syncUpgradeButton();
+    if (!session) $('accountPanel').hidden = true;
+  });
+
+  $('subscribeButton').hidden = true;
 
   $('subscribeButton').addEventListener('click', async () => {
     $('subscribeButton').disabled = true;
