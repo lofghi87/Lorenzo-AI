@@ -1,6 +1,8 @@
 const SUPABASE_URL = 'https://bknkgctmpgiuxvahbbzs.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_rZEaUwMU4CCl7kUPdUlvuw_cuX2n9hB';
 const DAILY_IMAGE_LIMIT = 5;
+const PREMIUM_DAILY_IMAGE_LIMIT = 25;
+const { getSubscription, hasPremiumAccess } = require('./_lib/billing');
 
 async function refundImageGeneration(userId, serviceKey) {
   try {
@@ -83,6 +85,11 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    let premium = false;
+    try { premium = hasPremiumAccess(await getSubscription(user.id)); }
+    catch (error) { console.warn('Stato Premium non disponibile: applicato il piano Free.', error.message); }
+    const dailyImageLimit = premium ? PREMIUM_DAILY_IMAGE_LIMIT : DAILY_IMAGE_LIMIT;
+
     // Prenotazione atomica: impedisce richieste simultanee oltre il limite.
     const quotaResponse = await fetch(
       `${SUPABASE_URL}/rest/v1/rpc/consume_image_generation`,
@@ -96,7 +103,7 @@ module.exports = async function handler(req, res) {
         signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
           p_user_id: user.id,
-          p_daily_limit: DAILY_IMAGE_LIMIT
+          p_daily_limit: dailyImageLimit
         })
       }
     );
@@ -117,8 +124,8 @@ module.exports = async function handler(req, res) {
 
     if (!quota || quota.allowed !== true) {
       return res.status(429).json({
-        error: `Hai raggiunto il limite di ${DAILY_IMAGE_LIMIT} immagini al giorno. Riprova domani (UTC).`,
-        limit: DAILY_IMAGE_LIMIT,
+        error: `Hai raggiunto il limite di ${dailyImageLimit} immagini al giorno. Riprova domani (UTC).`,
+        limit: dailyImageLimit,
         remaining: 0,
         resetsAt: quota?.resets_at || null
       });
