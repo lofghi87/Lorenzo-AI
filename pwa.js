@@ -123,46 +123,6 @@
   });
   window.addEventListener('pageshow', syncViewportHeight);
 
-  let deferredPrompt = null;
-  window.addEventListener('beforeinstallprompt', event => {
-    event.preventDefault();
-    deferredPrompt = event;
-    showInstallButton(false);
-  });
-
-  function showInstallButton(iosMode) {
-    if (isStandalone() || document.getElementById('pwaInstallButton')) return;
-    const actions = document.querySelector('.top-actions');
-    if (!actions) return;
-
-    const button = document.createElement('button');
-    button.id = 'pwaInstallButton';
-    button.type = 'button';
-    button.className = 'pwa-install-button';
-    button.textContent = 'Installa';
-    button.setAttribute('aria-label', 'Installa Lorenzo AI sul dispositivo');
-    button.addEventListener('click', async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice.catch(() => null);
-        deferredPrompt = null;
-        button.remove();
-        return;
-      }
-      if (iosMode) {
-        alert('Per aggiungere Lorenzo AI su iPhone o iPad: in Safari tocca Condividi, scegli “Aggiungi alla schermata Home” e conferma.');
-      }
-    });
-
-    // Inserisci il pulsante prima di Accedi/Esci: il CSS assegna a ogni controllo
-    // uno spazio proprio, evitando che si sovrapponga al nome dell'app.
-    actions.insertBefore(button, actions.firstChild);
-  }
-
-  if (!standalone && isIOS()) {
-    window.addEventListener('load', () => showInstallButton(true), { once: true });
-  }
-
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
