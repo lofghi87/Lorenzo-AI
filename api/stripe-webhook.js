@@ -25,8 +25,6 @@ function periodEnd(subscription) {
   return seconds ? new Date(seconds * 1000).toISOString() : null;
 }
 
-module.exports.config = { api: { bodyParser: false } };
-
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -84,3 +82,5 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'Errore nella gestione del webhook.' });
   }
 };
+
+module.exports.config = { api: { bodyParser: false } };
