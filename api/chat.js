@@ -71,6 +71,7 @@ function consumeMemoryRateLimit(key, authenticated, dailyLimitOverride) {
       allowed: false,
       remaining: 0,
       resetsAt: new Date(resetAt).toISOString(),
+      limit: limits.daily,
       retryAfter: Math.max(1, Math.ceil((resetAt - now) / 1000))
     };
   }
@@ -91,6 +92,7 @@ function consumeMemoryRateLimit(key, authenticated, dailyLimitOverride) {
   return {
     allowed: true,
     remaining: Math.max(0, limits.daily - item.dailyCount),
+    limit: limits.daily,
     resetsAt: new Date(Date.parse(utcDay + 'T00:00:00.000Z') + 86400000).toISOString(),
     retryAfter: 0
   };
