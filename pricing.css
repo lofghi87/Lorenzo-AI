@@ -1,0 +1,44 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#101014;--panel:#181820;--line:#2b2b36;--text:#f5f4f8;--muted:#a19eaf;--accent:#c4b5fd;--accent2:#9b87f5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#28233c 0%,var(--bg) 48%);color:var(--text);font-family:'DM Sans',sans-serif}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.pricing-shell{width:min(100% - 36px,980px);margin:0 auto;padding:26px 0 34px}
+.pricing-nav{display:flex;align-items:center;justify-content:space-between}
+.brand{font-family:Manrope,sans-serif;font-size:19px;font-weight:800;letter-spacing:-.6px}
+.back-link,.pricing-footer a{font-size:13px;color:var(--muted)}
+.back-link:hover,.pricing-footer a:hover{color:var(--text)}
+.pricing-intro{max-width:660px;margin:78px auto 42px;text-align:center}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--accent)}
+.pricing-intro h1{font-family:Manrope,sans-serif;font-size:clamp(34px,6vw,58px);letter-spacing:-2px;line-height:1.08;margin:13px 0}
+.pricing-intro p{max-width:560px;margin:0 auto;color:var(--muted);font-size:15px;line-height:1.75}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+.plan-card{display:flex;flex-direction:column;padding:27px;border:1px solid var(--line);border-radius:23px;background:rgba(24,24,32,.88);box-shadow:0 20px 70px #0002}
+.premium-card{border-color:#8070bf;background:linear-gradient(155deg,rgba(49,42,72,.96),rgba(24,24,32,.96) 58%)}
+.plan-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.plan-name{font-family:Manrope,sans-serif;font-size:21px;font-weight:800}
+.plan-top p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.plan-label{padding:7px 10px;border:1px solid var(--line);border-radius:30px;color:var(--muted);font-size:10px}
+.plan-label.featured{border-color:#8f7ed1;color:#e3dafa;background:#8f7ed122}
+.price{min-height:66px;display:flex;align-items:center;gap:8px;margin:22px 0 14px;font-family:Manrope,sans-serif;font-size:36px;font-weight:800;letter-spacing:-1px}
+.price small{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;letter-spacing:0;color:var(--muted)}
+.plan-card ul{display:grid;gap:13px;margin:0 0 28px;padding:0;list-style:none;color:#e4e1eb;font-size:13px;line-height:1.5}
+.plan-card li{position:relative;padding-left:23px}
+.plan-card li:before{content:'✓';position:absolute;left:0;color:var(--accent);font-weight:800}
+.primary-button,.secondary-button{display:flex;align-items:center;justify-content:center;min-height:47px;padding:12px 17px;border-radius:13px;border:1px solid transparent;font-size:13px;font-weight:700;text-align:center}
+.primary-button{margin-top:auto;color:#171421;background:linear-gradient(135deg,#d9ccff,#a996f4)}
+.primary-button:hover:not(:disabled){filter:brightness(1.07)}
+.primary-button:disabled{opacity:.5;cursor:not-allowed}
+.secondary-button{margin-top:auto;border-color:var(--line);background:#ffffff08;color:var(--text)}
+.secondary-button:hover{background:#ffffff12}
+.fine-print{margin:12px 0 0;color:var(--muted);font-size:10px;line-height:1.6;text-align:center}
+.account-panel{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:22px;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:#ffffff06}
+.account-panel h2{margin:6px 0;font:700 17px Manrope,sans-serif}
+.account-panel p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.account-panel .secondary-button{margin:0;white-space:nowrap}
+.page-message{min-height:20px;margin:18px 0 0;color:var(--muted);font-size:12px;text-align:center}
+.pricing-footer{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;margin-top:44px;padding-top:20px;border-top:1px solid var(--line)}
+.pricing-footer span{flex-basis:100%;text-align:center;color:#777584;font-size:10px}
+[hidden]{display:none!important}
+@media(max-width:650px){.pricing-shell{width:min(100% - 26px,480px);padding-top:18px}.pricing-intro{margin:54px auto 28px}.plans{grid-template-columns:1fr;gap:13px}.plan-card{padding:22px}.account-panel{align-items:flex-start;flex-direction:column}.account-panel .secondary-button{width:100%}}

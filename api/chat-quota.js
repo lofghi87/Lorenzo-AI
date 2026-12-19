@@ -1,6 +1,8 @@
 const { createHash } = require('crypto');
+const { getSubscription, hasPremiumAccess } = require('./_lib/billing');
 
 const DAILY_CHAT_LIMIT = 40;
+const PREMIUM_DAILY_CHAT_LIMIT = 200;
 const GUEST_CHAT_LIMIT = 5;
 const SUPABASE_URL = 'https://bknkgctmpgiuxvahbbzs.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_rZEaUwMU4CCl7kUPdUlvuw_cuX2n9hB';
@@ -92,7 +94,12 @@ module.exports = async function handler(req, res) {
     }
 
     const rows = await usageResponse.json();
-    const limit = guest ? GUEST_CHAT_LIMIT : DAILY_CHAT_LIMIT;
+    let premium = false;
+    if (!guest) {
+      try { premium = hasPremiumAccess(await getSubscription(user.id)); }
+      catch (error) { console.warn('Stato Premium non disponibile: applicato il piano Free.', error.message); }
+    }
+    const limit = guest ? GUEST_CHAT_LIMIT : (premium ? PREMIUM_DAILY_CHAT_LIMIT : DAILY_CHAT_LIMIT);
     const used = Math.max(0, Math.min(limit, Number(rows?.[0]?.request_count || 0)));
 
     return res.status(200).json({

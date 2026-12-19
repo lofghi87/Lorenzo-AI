@@ -1,9 +1,11 @@
 const { createHash } = require('crypto');
+const { getSubscription, hasPremiumAccess } = require('./_lib/billing');
 
 const MAX_MESSAGES = 40;
 const MAX_TEXT_LENGTH = 12000;
 const MAX_TOTAL_TEXT_LENGTH = 60000;
 const DAILY_CHAT_LIMIT = 40;
+const PREMIUM_DAILY_CHAT_LIMIT = 200;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const memoryRateLimits = new Map();
 const MEMORY_LIMITS = {
@@ -45,10 +47,12 @@ function getClientIp(req) {
     .slice(0, 100);
 }
 
-function consumeMemoryRateLimit(key, authenticated) {
+function consumeMemoryRateLimit(key, authenticated, dailyLimitOverride) {
   const now = Date.now();
   const utcDay = new Date(now).toISOString().slice(0, 10);
-  const limits = authenticated ? MEMORY_LIMITS.authenticated : MEMORY_LIMITS.anonymous;
+  const limits = authenticated
+    ? { ...MEMORY_LIMITS.authenticated, daily: dailyLimitOverride || MEMORY_LIMITS.authenticated.daily }
+    : MEMORY_LIMITS.anonymous;
   let item = memoryRateLimits.get(key);
 
   if (!item || item.day !== utcDay) {
@@ -67,6 +71,7 @@ function consumeMemoryRateLimit(key, authenticated) {
       allowed: false,
       remaining: 0,
       resetsAt: new Date(resetAt).toISOString(),
+      limit: limits.daily,
       retryAfter: Math.max(1, Math.ceil((resetAt - now) / 1000))
     };
   }
@@ -87,6 +92,7 @@ function consumeMemoryRateLimit(key, authenticated) {
   return {
     allowed: true,
     remaining: Math.max(0, limits.daily - item.dailyCount),
+    limit: limits.daily,
     resetsAt: new Date(Date.parse(utcDay + 'T00:00:00.000Z') + 86400000).toISOString(),
     retryAfter: 0
   };
@@ -96,11 +102,21 @@ async function consumeChatQuota(userId, serviceKey, req) {
   const clientKey = userId
     ? userId
     : 'anon:' + createHash('sha256').update(getClientIp(req)).digest('hex');
-  const dailyLimit = userId ? DAILY_CHAT_LIMIT : MEMORY_LIMITS.anonymous.daily;
+  let premium = false;
+  if (userId && serviceKey) {
+    try {
+      premium = hasPremiumAccess(await getSubscription(userId));
+    } catch (error) {
+      console.warn('Stato Premium non disponibile: applicato il piano Free.', error.message);
+    }
+  }
+  const dailyLimit = userId
+    ? (premium ? PREMIUM_DAILY_CHAT_LIMIT : DAILY_CHAT_LIMIT)
+    : MEMORY_LIMITS.anonymous.daily;
 
   // Ferma raffiche prima di incrementare la quota persistente, per evitare
   // che richieste bloccate dalla finestra breve consumino il limite giornaliero.
-  const shortWindow = consumeMemoryRateLimit(clientKey, Boolean(userId));
+  const shortWindow = consumeMemoryRateLimit(clientKey, Boolean(userId), dailyLimit);
   if (!shortWindow.allowed) return shortWindow;
 
   if (serviceKey) {
@@ -132,6 +148,7 @@ async function consumeChatQuota(userId, serviceKey, req) {
         return {
           allowed: false,
           remaining: 0,
+          limit: dailyLimit,
           resetsAt: resetAt,
           retryAfter: Math.max(1, Math.ceil((Date.parse(resetAt) - Date.now()) / 1000))
         };
@@ -140,6 +157,7 @@ async function consumeChatQuota(userId, serviceKey, req) {
       return {
         allowed: true,
         remaining: Math.max(0, Number(row.remaining ?? dailyLimit - 1)),
+        limit: dailyLimit,
         resetsAt: row.resets_at || null,
         retryAfter: 0
       };
@@ -649,7 +667,7 @@ module.exports = async function handler(req, res) {
         error: userId
           ? 'Hai raggiunto il limite di richieste della chat. Riprova dopo il reset indicato.'
           : 'Hai raggiunto il limite temporaneo per le chat senza account. Accedi per avere limiti più ampi.',
-        limit: userId ? DAILY_CHAT_LIMIT : MEMORY_LIMITS.anonymous.daily,
+        limit: quota.limit || (userId ? DAILY_CHAT_LIMIT : MEMORY_LIMITS.anonymous.daily),
         remaining: 0,
         resetsAt: quota.resetsAt || null
       });

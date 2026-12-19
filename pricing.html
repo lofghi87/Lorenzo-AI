@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101014">
+  <meta name="description" content="Scopri i vantaggi di Lorenzo AI Premium e gestisci il tuo abbonamento mensile.">
+  <title>Premium — Lorenzo AI</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/pricing.css">
+</head>
+<body>
+  <main class="pricing-shell">
+    <nav class="pricing-nav" aria-label="Navigazione">
+      <a class="brand" href="/">Lorenzo AI</a>
+      <a class="back-link" href="/">Torna alla chat</a>
+    </nav>
+    <section class="pricing-intro">
+      <span class="eyebrow">LORENZO AI · PIANI</span>
+      <h1>Più spazio alle tue idee.</h1>
+      <p>Scegli il piano adatto al tuo modo di usare Lorenzo AI. Puoi gestire o annullare il tuo abbonamento dall'area dedicata.</p>
+    </section>
+    <section class="plans" aria-label="Piani disponibili">
+      <article class="plan-card">
+        <div class="plan-top">
+          <div><span class="plan-name">Free</span><p>Per iniziare</p></div>
+          <span class="plan-label">Gratis</span>
+        </div>
+        <div class="price">€0 <small>/ sempre</small></div>
+        <ul>
+          <li>40 richieste chat al giorno</li>
+          <li>5 immagini generate al giorno</li>
+          <li>Chat, allegati e cronologia</li>
+        </ul>
+        <a class="secondary-button" href="/">Usa il piano Free</a>
+      </article>
+      <article class="plan-card premium-card">
+        <div class="plan-top">
+          <div><span class="plan-name">Premium</span><p>Per un utilizzo più intenso</p></div>
+          <span class="plan-label featured">Premium</span>
+        </div>
+        <div class="price" id="premiumPrice">Prezzo in caricamento…</div>
+        <ul>
+          <li>200 richieste chat al giorno</li>
+          <li>25 immagini generate al giorno</li>
+          <li>Tutte le funzioni del piano Free</li>
+          <li>Gestione abbonamento online</li>
+        </ul>
+        <button class="primary-button" id="subscribeButton" type="button" disabled>Caricamento…</button>
+        <p class="fine-print">Abbonamento mensile ricorrente. Pagamento gestito in modo sicuro da Stripe.</p>
+      </article>
+    </section>
+    <section class="account-panel" id="accountPanel" hidden>
+      <div>
+        <span class="eyebrow">IL TUO ACCOUNT</span>
+        <h2 id="subscriptionTitle">Stato abbonamento</h2>
+        <p id="subscriptionDetails">Controllo in corso…</p>
+      </div>
+      <button class="secondary-button" id="manageButton" type="button" hidden>Gestisci abbonamento</button>
+    </section>
+    <p class="page-message" id="pageMessage" role="status" aria-live="polite"></p>
+    <footer class="pricing-footer">
+      <a href="/terms.html">Termini</a>
+      <a href="/privacy.html">Privacy</a>
+      <span>I prezzi e le condizioni definitivi saranno mostrati prima del pagamento.</span>
+    </footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
+  <script src="/pricing.js"></script>
+</body>
+</html>

@@ -39,7 +39,7 @@
     </div>
 
     <h2>1. Quali dati vengono trattati</h2>
-    <p>Il servizio può trattare l’indirizzo email usato per registrarti, i messaggi che invii, le risposte generate, i nomi dei file allegati, gli allegati necessari all’analisi e i dati tecnici minimi necessari a proteggere e gestire il servizio.</p>
+    <p>Il servizio può trattare l’indirizzo email usato per registrarti, i messaggi che invii, le risposte generate, i nomi dei file allegati, gli allegati necessari all’analisi, i dati tecnici minimi e, se acquisti Premium, i dati relativi all’abbonamento (identificativi Stripe, stato, date di rinnovo e cancellazione). I dati completi della carta sono gestiti da Stripe e non vengono conservati da Lorenzo AI.</p>
 
     <h2>2. Dove vengono conservate le conversazioni</h2>
     <p>Se usi Lorenzo AI senza accedere, le conversazioni vengono salvate nel browser del dispositivo tramite memoria locale. Se accedi a un account, le conversazioni vengono salvate nel database del progetto su Supabase, per permetterti di ritrovarle in seguito. Le impostazioni del tema vengono salvate nel browser.</p>
@@ -50,6 +50,7 @@
     <ul>
       <li><strong>Supabase:</strong> autenticazione, database delle conversazioni e archiviazione temporanea o privata dei file.</li>
       <li><strong>Google Gemini:</strong> i messaggi e gli allegati necessari vengono inviati al modello per produrre le risposte o analizzare i contenuti. Il server tenta di eliminare i file temporanei caricati per l’elaborazione al termine della richiesta.</li>
+      <li><strong>Stripe:</strong> gestisce il checkout, i pagamenti ricorrenti e il portale di fatturazione. Riceviamo identificativi tecnici e informazioni sullo stato dell’abbonamento per attivare o disattivare le funzioni Premium; i dati di pagamento sono trattati da Stripe secondo la propria informativa.</li>
       <li><strong>Cloudflare Workers AI:</strong> riceve la descrizione dell’immagine quando chiedi di generarla e restituisce il risultato.</li>
       <li><strong>CDN e servizi di font:</strong> alcune librerie e risorse grafiche sono caricate da servizi esterni, che possono ricevere i normali dati tecnici della richiesta.</li>
     </ul>
