@@ -5,7 +5,7 @@ Questa implementazione è una base tecnica. Non attivare pagamenti reali finché
 ## Stripe
 
 1. Il titolare adulto apre e verifica l'account Stripe. Per un utente minorenne, Stripe richiede un rappresentante adulto/tutore legale prima di accettare addebiti e trasferire fondi.
-2. Creare un prodotto "Lorenzo AI Premium" con un prezzo ricorrente mensile in EUR.
+2. Creare un prodotto "Lorenzo AI Premium" con un prezzo ricorrente di **4,99 EUR al mese** (importo Stripe: **499 centesimi**, valuta **EUR**, intervallo **month**).
 3. Copiare l'ID del prezzo Stripe, nel formato price_...
 4. Configurare su Vercel (Production e Preview separatamente):
    - STRIPE_SECRET_KEY
@@ -23,10 +23,13 @@ Questa implementazione è una base tecnica. Non attivare pagamenti reali finché
 7. Testare con Stripe test mode: primo acquisto, rinnovo, annullamento a fine periodo, pagamento fallito, account non autenticato, webhook con firma errata e riinvio dello stesso evento.
 8. Passare alla modalità live solo dopo aver verificato webhook, prezzo, termini, privacy, contatti del titolare, rimborsi e requisiti fiscali/consumeristici con il genitore/tutore e un professionista competente.
 
+Il backend accetta esclusivamente un prezzo Stripe attivo di **4,99 EUR al mese**: configurare un Price diverso rende il checkout non disponibile, evitando discrepanze tra importo scelto e importo addebitato.
+
 ## Piani configurati nel codice
 
 - Free: 40 richieste chat e 5 immagini al giorno.
 - Premium: 200 richieste chat e 25 immagini al giorno.
+- Prezzo Premium: 4,99 EUR al mese.
 - L'accesso Premium viene riconosciuto solo con stato Stripe active o trialing e periodo non scaduto.
 - Le quote sono applicate lato server; il browser non può auto-attribuirsi Premium.
 
