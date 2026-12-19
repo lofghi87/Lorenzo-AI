@@ -64,3 +64,8 @@ test('service worker uses a versioned app-shell cache so mobile fixes can replac
   assert.match(sw, /'\/premium\.css'/);
   assert.match(sw, /'\/pwa\.js'/);
 });
+
+
+test('PWA install prompt is not injected into the interface', () => {
+  assert.doesNotMatch(pwa, /beforeinstallprompt|pwaInstallButton|showInstallButton|textContent = 'Installa'/);
+});
