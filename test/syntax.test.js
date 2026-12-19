@@ -14,7 +14,15 @@ const files = [
   'api/chat.js',
   'api/chat-quota.js',
   'api/memory.js',
-  'api/generate-image.js'
+  'api/generate-image.js',
+  'api/image-quota.js',
+  'api/_lib/billing.js',
+  'api/billing-config.js',
+  'api/create-checkout-session.js',
+  'api/create-portal-session.js',
+  'api/subscription-status.js',
+  'api/stripe-webhook.js',
+  'pricing.js'
 ];
 
 for (const file of files) {
