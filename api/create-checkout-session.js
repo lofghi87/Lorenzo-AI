@@ -16,7 +16,7 @@ module.exports = async function handler(req, res) {
     if (!priceId) return res.status(503).json({ error: 'Abbonamento non ancora configurato.' });
 
     const current = await getSubscription(user.id);
-    if (current?.status === 'active' && current.current_period_end &&
+    if (['active', 'trialing'].includes(current?.status) && current.current_period_end &&
         Date.parse(current.current_period_end) > Date.now()) {
       return res.status(409).json({ error: 'Il tuo abbonamento Premium è già attivo.' });
     }
