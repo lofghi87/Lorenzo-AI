@@ -17,6 +17,7 @@ const files = [
   'api/generate-image.js',
   'api/image-quota.js',
   'api/_lib/billing.js',
+  'api/_lib/ai-provider.js',
   'api/billing-config.js',
   'api/create-checkout-session.js',
   'api/create-portal-session.js',
