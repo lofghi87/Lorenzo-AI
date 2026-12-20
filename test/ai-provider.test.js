@@ -3,25 +3,25 @@ const assert = require('node:assert/strict');
 
 const {
   resolveAIProviderConfig,
-  buildLorenzoChatRequest,
-  requestLorenzoChat
+  buildOrbitaChatRequest,
+  requestOrbitaChat
 } = require('../api/_lib/ai-provider');
 
-test('keeps Gemini as the unchanged default until Lorenzo Model is deployed', () => {
+test('keeps Gemini as the unchanged default until Orbita Model is deployed', () => {
   const config = resolveAIProviderConfig({});
   assert.equal(config.provider, 'gemini');
   assert.equal(config.model, 'gemini-3.5-flash-lite');
 });
 
-test('resolves a secured Lorenzo Model endpoint from server environment', () => {
+test('resolves a secured Orbita Model endpoint from server environment', () => {
   const config = resolveAIProviderConfig({
-    LORENZO_AI_PROVIDER: 'lorenzo',
-    LORENZO_MODEL_NAME: 'Qwen/Qwen4-35B-A3B',
-    LORENZO_MODEL_API_KEY: 'test-secret',
-    LORENZO_MODEL_BASE_URL: 'https://ai.example.test'
+    ORBITA_AI_PROVIDER: 'orbita',
+    ORBITA_MODEL_NAME: 'Qwen/Qwen4-35B-A3B',
+    ORBITA_MODEL_API_KEY: 'test-secret',
+    ORBITA_MODEL_BASE_URL: 'https://ai.example.test'
   });
 
-  assert.equal(config.provider, 'lorenzo');
+  assert.equal(config.provider, 'orbita');
   assert.equal(config.model, 'Qwen/Qwen4-35B-A3B');
   assert.equal(config.baseUrl, 'https://ai.example.test');
   assert.equal(config.apiKey, 'test-secret');
@@ -29,24 +29,24 @@ test('resolves a secured Lorenzo Model endpoint from server environment', () => 
 
 test('rejects a remote non-HTTPS model endpoint', () => {
   assert.throws(() => resolveAIProviderConfig({
-    LORENZO_AI_PROVIDER: 'lorenzo',
-    LORENZO_MODEL_NAME: 'test-model',
-    LORENZO_MODEL_API_KEY: 'test-secret',
-    LORENZO_MODEL_BASE_URL: 'http://ai.example.test'
+    ORBITA_AI_PROVIDER: 'orbita',
+    ORBITA_MODEL_NAME: 'test-model',
+    ORBITA_MODEL_API_KEY: 'test-secret',
+    ORBITA_MODEL_BASE_URL: 'http://ai.example.test'
   }), /HTTPS/);
 });
 
 test('rejects missing private model credentials', () => {
   assert.throws(() => resolveAIProviderConfig({
-    LORENZO_AI_PROVIDER: 'lorenzo',
-    LORENZO_MODEL_NAME: 'test-model',
-    LORENZO_MODEL_BASE_URL: 'https://ai.example.test'
-  }), /LORENZO_MODEL_API_KEY/);
+    ORBITA_AI_PROVIDER: 'orbita',
+    ORBITA_MODEL_NAME: 'test-model',
+    ORBITA_MODEL_BASE_URL: 'https://ai.example.test'
+  }), /ORBITA_MODEL_API_KEY/);
 });
 
 test('builds an OpenAI-compatible multimodal and tool-capable request', () => {
   const config = {
-    provider: 'lorenzo',
+    provider: 'orbita',
     model: 'Qwen/Qwen4-35B-A3B',
     apiKey: 'test-secret',
     baseUrl: 'https://ai.example.test'
@@ -71,7 +71,7 @@ test('builds an OpenAI-compatible multimodal and tool-capable request', () => {
     maxTokens: 700
   };
 
-  const request = buildLorenzoChatRequest(config, payload);
+  const request = buildOrbitaChatRequest(config, payload);
   const body = JSON.parse(request.init.body);
 
   assert.equal(request.url, 'https://ai.example.test/v1/chat/completions');
@@ -86,25 +86,25 @@ test('builds an OpenAI-compatible multimodal and tool-capable request', () => {
 
 test('rejects empty message arrays before making a request', () => {
   const config = {
-    provider: 'lorenzo',
+    provider: 'orbita',
     model: 'test-model',
     apiKey: 'test-secret',
     baseUrl: 'https://ai.example.test'
   };
 
-  assert.throws(() => buildLorenzoChatRequest(config, { messages: [] }), /almeno un messaggio/);
+  assert.throws(() => buildOrbitaChatRequest(config, { messages: [] }), /almeno un messaggio/);
 });
 
 test('does not expose upstream response bodies when model requests fail', async () => {
   const config = {
-    provider: 'lorenzo',
+    provider: 'orbita',
     model: 'test-model',
     apiKey: 'test-secret',
     baseUrl: 'https://ai.example.test'
   };
 
   await assert.rejects(
-    requestLorenzoChat({ messages: [{ role: 'user', content: 'Ciao' }] }, {
+    requestOrbitaChat({ messages: [{ role: 'user', content: 'Ciao' }] }, {
       config,
       fetchImpl: async () => ({
         ok: false,
