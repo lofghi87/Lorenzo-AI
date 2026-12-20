@@ -1,11 +1,11 @@
-# Lorenzo AI — configurazione monetizzazione
+# Orbita AI — configurazione monetizzazione
 
 Questa implementazione è una base tecnica. Non attivare pagamenti reali finché il titolare adulto non ha completato la configurazione, i test e la verifica degli obblighi commerciali e fiscali.
 
 ## Stripe
 
 1. Il titolare adulto apre e verifica l'account Stripe. Per un utente minorenne, Stripe richiede un rappresentante adulto/tutore legale prima di accettare addebiti e trasferire fondi.
-2. Creare il prodotto "Lorenzo AI Premium" con un prezzo ricorrente di **2,99 EUR al mese** (importo Stripe: **299 centesimi**, valuta **EUR**, intervallo **month**).
+2. Creare il prodotto "Orbita AI Premium" con un prezzo ricorrente di **2,99 EUR al mese** (importo Stripe: **299 centesimi**, valuta **EUR**, intervallo **month**).
 3. Copiare l'ID del prezzo Stripe, nel formato price_...
 4. Configurare su Vercel (Production e Preview separatamente):
    - STRIPE_SECRET_KEY
