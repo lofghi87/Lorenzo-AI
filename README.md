@@ -1,6 +1,6 @@
-# Lorenzo AI
+# Orbita AI
 
-Lorenzo AI è un assistente web costruito come progetto indipendente. L'app permette conversazioni testuali con risposta in streaming, analisi di immagini e PDF, cronologia su account, copia/rigenerazione delle risposte e generazione di immagini per utenti autenticati.
+Orbita AI è un assistente web costruito come progetto indipendente. L'app permette conversazioni testuali con risposta in streaming, analisi di immagini e PDF, cronologia su account, copia/rigenerazione delle risposte e generazione di immagini per utenti autenticati.
 
 ## Componenti
 
