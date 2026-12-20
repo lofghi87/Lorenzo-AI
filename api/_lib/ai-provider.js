@@ -48,7 +48,7 @@ function resolveAIProviderConfig(env = process.env) {
 
   const isLocalHost = ['localhost', '127.0.0.1', '::1'].includes(parsedUrl.hostname);
   if (parsedUrl.protocol !== 'https:' && !(parsedUrl.protocol === 'http:' && isLocalHost)) {
-    throw configurationError('Il motore Lorenzo deve usare HTTPS in ambiente cloud.');
+    throw configurationError('Il motore Orbita deve usare HTTPS in ambiente cloud.');
   }
   if (parsedUrl.username || parsedUrl.password || parsedUrl.search || parsedUrl.hash) {
     throw configurationError('ORBITA_MODEL_BASE_URL contiene componenti non consentite.');
@@ -67,7 +67,7 @@ function resolveAIProviderConfig(env = process.env) {
 
 function buildOrbitaChatRequest(config, payload = {}) {
   if (!config || config.provider !== 'orbita') {
-    throw new TypeError('È richiesta la configurazione del provider Lorenzo.');
+    throw new TypeError('È richiesta la configurazione del provider Orbita.');
   }
   if (!Array.isArray(payload.messages) || payload.messages.length === 0) {
     throw new TypeError('È necessario fornire almeno un messaggio.');
