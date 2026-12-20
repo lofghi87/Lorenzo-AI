@@ -1,8 +1,8 @@
-# Lorenzo AI — architettura del motore proprietario
+# Orbita AI — architettura del motore proprietario
 
 ## Obiettivo
 
-Evolvere Lorenzo AI da una chat collegata direttamente a un singolo provider a una piattaforma con un proprio livello applicativo AI, un modello open-weight eseguibile su GPU cloud e provider alternativi opzionali.
+Evolvere Orbita AI da una chat collegata direttamente a un singolo provider a una piattaforma con un proprio livello applicativo AI, un modello open-weight eseguibile su GPU cloud e provider alternativi opzionali.
 
 L'indipendenza si ottiene separando il prodotto dal modello: frontend, account, cronologia, memoria, strumenti e API interne non devono conoscere il provider sottostante.
 
@@ -41,21 +41,21 @@ Browser / PWA
 Vercel API (autenticazione, quote, validazione)
     |
     v
-Lorenzo AI Core
+Orbita AI Core
     |-- Conversation context
     |-- Memory retrieval (Supabase)
     |-- Attachment/document pipeline
     |-- Tool registry + permission checks
     |-- Provider router
     |
-    +--> Lorenzo Model (GPU cloud, API compatibile OpenAI)
+    +--> Orbita Model (GPU cloud, API compatibile OpenAI)
     |
     +--> Provider esterno opzionale (fallback esplicito)
 ```
 
 ## Componenti
 
-### 1. Lorenzo AI Core
+### 1. Orbita AI Core
 
 Livello server-side che gestisce:
 - normalizzazione dei messaggi;
@@ -67,7 +67,7 @@ Livello server-side che gestisce:
 
 Il Core non deve contenere logica specifica Gemini o Qwen.
 
-### 2. Lorenzo Model
+### 2. Orbita Model
 
 Primo candidato: `Qwen/Qwen4-35B-A3B`. Il modello viene eseguito su un servizio GPU cloud separato. Per la prima integrazione si preferisce un server vLLM con API compatibile OpenAI; SGLang resta un runtime alternativo da valutare nei benchmark.
 
@@ -97,10 +97,10 @@ Le azioni che modificano account, file o dati richiedono autorizzazione esplicit
 L'adapter in `api/_lib/ai-provider.js` prepara richieste Chat Completions per il modello proprietario.
 
 Variabili server-side previste per il futuro deployment:
-- `LORENZO_AI_PROVIDER=lorenzo`
-- `LORENZO_MODEL_BASE_URL=https://<endpoint-privato>`
-- `LORENZO_MODEL_NAME=Qwen/Qwen4-35B-A3B`
-- `LORENZO_MODEL_API_KEY=<segreto-generato-per-il-servizio>`
+- `ORBITA_AI_PROVIDER=lorenzo`
+- `ORBITA_MODEL_BASE_URL=https://<endpoint-privato>`
+- `ORBITA_MODEL_NAME=Qwen/Qwen4-35B-A3B`
+- `ORBITA_MODEL_API_KEY=<segreto-generato-per-il-servizio>`
 
 Non inserire mai queste credenziali nel frontend, in GitHub o in file pubblici. Il servizio GPU deve essere protetto da autenticazione e HTTPS.
 
@@ -114,7 +114,7 @@ Finché le variabili non sono configurate, l'adapter mantiene Gemini come provid
 4. **Multimodal pipeline:** immagini, PDF, estrazione e chunking dei documenti.
 5. **Tool runtime:** ricerca web e strumenti con allowlist, validazione e conferme.
 6. **Personalizzazione:** dataset curati, valutazione, fine-tuning e versionamento dei checkpoint.
-7. **Cutover:** rendere Lorenzo Model il provider predefinito solo dopo test di regressione e rollback verificato.
+7. **Cutover:** rendere Orbita Model il provider predefinito solo dopo test di regressione e rollback verificato.
 
 ## Criteri di accettazione
 
