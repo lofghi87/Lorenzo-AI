@@ -33,6 +33,17 @@ curl http://127.0.0.1:8000/v1/models \
   -H "Authorization: Bearer $ORBITA_MODEL_API_KEY"
 ```
 
+For a real non-streaming generation test (not just an endpoint health check), configure the same values in the shell and run:
+
+```sh
+ORBITA_MODEL_BASE_URL=http://127.0.0.1:8000 \
+ORBITA_MODEL_API_KEY="$ORBITA_MODEL_API_KEY" \
+ORBITA_MODEL_NAME=Qwen/Qwen4-35B-A3B \
+node inference/smoke-test.js
+```
+
+The script verifies authentication, checks that a model is loaded, sends a minimal prompt, and fails if the model returns an empty completion. It does not expose the API key. Run it only against an inference endpoint you control.
+
 The first start downloads the weights and can take significant time and disk space. The Compose configuration binds port 8000 to loopback only; this deliberately prevents direct public access.
 
 ## Connecting Vercel
