@@ -20,7 +20,13 @@ No GPU is started by GitHub, Vercel, or this repository. Running this Compose pr
 
 ## Local deployment
 
-From this directory:
+From the repository root, enter the inference directory:
+
+```sh
+cd inference
+```
+
+Then:
 
 1. Copy the example environment file: `cp .env.example .env`.
 2. Replace `ORBITA_MODEL_API_KEY` in `.env` with a long random secret. Never commit `.env`.
