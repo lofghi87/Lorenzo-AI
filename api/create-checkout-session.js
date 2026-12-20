@@ -46,7 +46,7 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const origin = process.env.APP_URL || 'https://lorenzo-ai-omega.vercel.app';
+    const origin = process.env.APP_URL || 'https://orbita-ai-lorenzo-poletti.vercel.app';
     const session = await stripeRequest('checkout/sessions', {
       mode: 'subscription',
       customer: customerId,
