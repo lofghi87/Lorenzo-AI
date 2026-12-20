@@ -59,7 +59,7 @@ test('zoom prevention is limited to installed mode; regular Safari retains its n
 
 test('service worker uses a versioned app-shell cache so mobile fixes can replace stale assets', () => {
   const sw = read('sw.js');
-  assert.match(sw, /const CACHE_NAME = 'lorenzo-ai-shell-v\d+'/);
+  assert.match(sw, /const CACHE_NAME = 'orbita-ai-shell-v\d+'/);
   assert.match(sw, /'\/app-pwa\.css'/);
   assert.match(sw, /'\/premium\.css'/);
   assert.match(sw, /'\/pwa\.js'/);

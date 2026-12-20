@@ -1,8 +1,8 @@
 {
-  "name": "lorenzo-ai",
+  "name": "orbita-ai",
   "version": "1.1.0",
   "private": true,
-  "description": "Lorenzo AI - web chat deployable on Vercel",
+  "description": "Orbita AI - web chat deployable on Vercel",
   "engines": {
     "node": ">=20"
   },

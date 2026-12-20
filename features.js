@@ -24,7 +24,7 @@
     const title = String(chat?.title || 'Nuova conversazione').trim() || 'Nuova conversazione';
     const messages = Array.isArray(chat?.messages) ? chat.messages : [];
     const sections = messages.map(message => {
-      const role = message?.role === 'user' ? 'Tu' : 'Lorenzo AI';
+      const role = message?.role === 'user' ? 'Tu' : 'Orbita AI';
       const parts = [String(message?.content || '').trim()];
       if (Array.isArray(message?.attachmentNames) && message.attachmentNames.length) {
         parts.push('Allegati: ' + message.attachmentNames

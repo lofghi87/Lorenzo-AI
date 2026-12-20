@@ -14,7 +14,7 @@ module.exports = async function handler(req, res) {
     if (!subscription?.stripe_customer_id) {
       return res.status(404).json({ error: 'Non hai ancora un abbonamento da gestire.' });
     }
-    const origin = process.env.APP_URL || 'https://lorenzo-ai-omega.vercel.app';
+    const origin = process.env.APP_URL || 'https://orbita-ai-lorenzo-poletti.vercel.app';
     const session = await stripeRequest('billing_portal/sessions', {
       customer: subscription.stripe_customer_id,
       return_url: origin + '/pricing.html'

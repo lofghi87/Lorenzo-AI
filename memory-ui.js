@@ -84,17 +84,17 @@
     }
     if (description) {
       description.textContent = memoryEnabled
-        ? 'Lorenzo AI può ricordare informazioni utili tra le conversazioni.'
+        ? 'Orbita AI può ricordare informazioni utili tra le conversazioni.'
         : 'Memoria disattivata: il profilo è conservato ma non viene usato né aggiornato.';
     }
     if (note) note.hidden = memoryEnabled;
     if (input) input.disabled = !currentUser || !memoryEnabled || summaryGenerating;
     if (send) send.disabled = !currentUser || !memoryEnabled || summaryGenerating;
     if (navStatus) navStatus.textContent = memoryEnabled
-      ? 'Gestisci cosa Lorenzo AI ricorda di te'
+      ? 'Gestisci cosa Orbita AI ricorda di te'
       : 'Memoria disattivata';
     if (summarySubtitle) summarySubtitle.textContent = memoryEnabled
-      ? 'Visualizza o modifica ciò che Lorenzo AI ricorda'
+      ? 'Visualizza o modifica ciò che Orbita AI ricorda'
       : 'Visualizza il profilo salvato o riattiva la memoria';
     updateSettingsThemeText();
   }
@@ -234,7 +234,7 @@
       const data = await memoryRequest('POST', { action: 'setEnabled', enabled: Boolean(enabled) });
       renderProfile(data.profile || { profile_text: loadedProfile, memory_enabled: enabled });
       showStatus(memoryEnabled
-        ? 'Memoria attivata. Lorenzo AI potrà usare il riepilogo nelle conversazioni.'
+        ? 'Memoria attivata. Orbita AI potrà usare il riepilogo nelle conversazioni.'
         : 'Memoria disattivata. Il profilo è conservato ma non sarà usato né aggiornato.');
       showToast(memoryEnabled ? 'Memoria attivata.' : 'Memoria disattivata.');
     } catch (error) {
@@ -332,7 +332,7 @@
     const signIn = $('#settingsSignInBtn');
     if (title) title.textContent = currentUser ? 'Account connesso' : 'Account non connesso';
     if (description) description.textContent = currentUser
-      ? (currentUser.email || 'Il tuo account Lorenzo AI è attivo.')
+      ? (currentUser.email || 'Il tuo account Orbita AI è attivo.')
       : 'Accedi per sincronizzare chat e gestire il tuo account.';
     if (deleteButton) {
       deleteButton.hidden = !currentUser;

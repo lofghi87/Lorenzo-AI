@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'lorenzo-ai-shell-v18';
+const CACHE_NAME = 'orbita-ai-shell-v19';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -30,7 +30,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys
-        .filter((key) => key.startsWith('lorenzo-ai-shell-') && key !== CACHE_NAME)
+        .filter((key) => (key.startsWith('lorenzo-ai-shell-') || key.startsWith('orbita-ai-shell-')) && key !== CACHE_NAME)
         .map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
