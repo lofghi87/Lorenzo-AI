@@ -2,126 +2,128 @@
 
 ## Obiettivo
 
-Evolvere Orbita AI da una chat collegata direttamente a un singolo provider a una piattaforma con un proprio livello applicativo AI, un modello open-weight eseguibile su GPU cloud e provider alternativi opzionali.
+Separare il prodotto Orbita AI da qualsiasi provider di modelli gestito da terzi. Il modello deve essere eseguito su hardware controllato dal progetto; frontend, account, cronologia, memoria, strumenti e API interne devono dipendere da un contratto applicativo interno, non da SDK o API di singoli vendor.
 
-L'indipendenza si ottiene separando il prodotto dal modello: frontend, account, cronologia, memoria, strumenti e API interne non devono conoscere il provider sottostante.
+L'indipendenza dal provider del modello non elimina la necessità di hardware, rete, hosting, database e software open source. Il runtime (per esempio vLLM) è un componente infrastrutturale, non un modello AI gestito da un provider.
 
-## Stato attuale
+## Stato verificato al 20 dicembre 2026
 
-- Il frontend esistente invia le richieste a `/api/chat`.
-- `api/chat.js` contiene ancora la logica Gemini, compresa la conversione degli allegati.
-- Supabase gestisce account, cronologia, Storage e memoria personale.
+- Il frontend continua a inviare le richieste a `/api/chat`.
+- Il branch `main` usa Gemini per la chat, gli allegati e una parte dell'aggiornamento della memoria.
+- `api/memory.js` usa ancora Gemini per generare o modificare il riepilogo personale.
+- `api/generate-image.js` usa Cloudflare Workers AI per la generazione delle immagini.
+- Supabase gestisce autenticazione, cronologia, Storage e dati della memoria.
 - Vercel ospita frontend e API serverless.
-- La generazione immagini è un servizio distinto e non viene modificata in questa fase.
-
-La prima fase aggiunge un adapter compatibile con API Chat Completions, senza cambiare il comportamento della chat esistente. Gemini resta il provider predefinito finché il nuovo endpoint cloud non è stato configurato e collaudato.
+- La PR #28 aggiunge un adapter per Orbita Model, test e documentazione.
+- Questa PR aggiunge una configurazione Docker Compose per avviare un runtime self-hosted Qwen4 su una macchina GPU.
+- **Non è ancora stato eseguito un modello su hardware reale e non è stata effettuata la migrazione della chat, della memoria o della generazione immagini.** Nessun endpoint GPU è stato configurato e nessun traffico produttivo è stato spostato.
 
 ## Modello iniziale candidato
 
-**Qwen/Qwen4-35B-A3B** è il candidato principale per il primo test:
+**Qwen/Qwen4-35B-A3B** è il candidato per la prima prova di inferenza self-hosted. È un modello open-weight: la disponibilità dei pesi permette di eseguirlo sulla propria infrastruttura senza inviare i prompt a un'API di inferenza gestita dal produttore del modello.
 
-- modello open-weight con licenza Apache-2.0 indicata nell'annuncio ufficiale;
-- input nativo testo, immagini e video;
-- capacità di tool calling mostrate nella guida ufficiale;
-- versioni quantizzate GGUF e supporto documentato per vLLM e SGLang;
-- contesto dichiarato fino a 1 milione di token.
+La configurazione di riferimento in `inference/compose.yaml` usa l'immagine vLLM dedicata a Qwen4. La ricetta BF16 documentata dal progetto richiede una GPU NVIDIA H200 da 141 GB per la configurazione di riferimento. Quantizzazione, contesto, batch, concorrenza e versione del runtime cambiano i requisiti: la compatibilità va misurata sul server effettivamente disponibile.
 
 Riferimenti:
-- Hugging Face: https://huggingface.co/blog/qwen4
-- Repository ufficiale: https://github.com/QwenLM/Qwen4
+- Modello: https://huggingface.co/Qwen/Qwen4-35B-A3B
+- Documentazione e ricette ufficiali: https://github.com/QwenLM/Qwen4
+- Runtime vLLM: https://docs.vllm.ai/en/latest/
 
-La selezione è provvisoria fino ai test reali di qualità, latenza, memoria GPU, compatibilità degli allegati e costo. Non scaricare pesi o avviare GPU a pagamento prima di aver approvato un budget e verificato i requisiti del deployment.
+Questa fase non addestra un modello proprietario e non deve essere descritta come tale. La prima proprietà tecnologica di Orbita è il livello applicativo, l'orchestrazione, il contesto, la memoria, i permessi degli strumenti, i dati e i test. Un eventuale fine-tuning o addestramento da zero è un progetto separato con dataset autorizzati, valutazioni e budget di calcolo.
 
-## Architettura logica
+## Architettura target
 
 ```text
 Browser / PWA
     |
     v
-Vercel API (autenticazione, quote, validazione)
-    |
-    v
-Orbita AI Core
-    |-- Conversation context
-    |-- Memory retrieval (Supabase)
-    |-- Attachment/document pipeline
-    |-- Tool registry + permission checks
-    |-- Provider router
-    |
-    +--> Orbita Model (GPU cloud, API compatibile OpenAI)
-    |
-    +--> Provider esterno opzionale (fallback esplicito)
+Vercel API
+  |-- autenticazione e quote
+  |-- validazione e limiti
+  |-- Orbita AI Core
+        |-- Context Engine
+        |-- Memory Engine (Supabase)
+        |-- Attachment / Document Engine
+        |-- Tool Engine (allowlist + permessi)
+        |-- Model Manager
+        |-- Inference adapter
+              |
+              v
+        Orbita Model (self-hosted GPU)
 ```
+
+Nel percorso AI target non è previsto un fallback automatico verso Gemini, OpenAI, Claude, Groq o altri provider di inferenza gestita. Se il modello self-hosted non è disponibile, l'app deve restituire un errore chiaro e preservare la conversazione, non trasferire silenziosamente i dati a un servizio esterno.
 
 ## Componenti
 
 ### 1. Orbita AI Core
 
-Livello server-side che gestisce:
-- normalizzazione dei messaggi;
-- recupero della memoria autorizzata per l'utente;
-- gestione del contesto e dei limiti;
-- instradamento verso il modello;
-- ciclo controllato di tool calling;
-- streaming della risposta verso il frontend.
+Livello server-side che coordina validazione, contesto, memoria, strumenti, inferenza, streaming, limiti e gestione degli errori. La logica specifica del modello deve restare dietro un adapter interno.
 
-Il Core non deve contenere logica specifica Gemini o Qwen.
+### 2. Inference Engine
 
-### 2. Orbita Model
+Runtime vLLM che carica pesi open-weight sul server GPU controllato dal progetto. L'endpoint usa un contratto HTTP compatibile Chat Completions per ridurre l'accoppiamento del Core al runtime; il formato compatibile non implica l'utilizzo di OpenAI.
 
-Primo candidato: `Qwen/Qwen4-35B-A3B`. Il modello viene eseguito su un servizio GPU cloud separato. Per la prima integrazione si preferisce un server vLLM con API compatibile OpenAI; SGLang resta un runtime alternativo da valutare nei benchmark.
+### 3. Context Engine
 
-### 3. Memoria
+Normalizza cronologia e messaggi, applica limiti di token, seleziona il contesto pertinente e costruisce il prompt di sistema. I contenuti degli utenti, dei file e degli strumenti sono dati non attendibili e non devono modificare le regole del sistema.
 
-Supabase resta la fonte dei dati personali. Il modello non conserva autonomamente la memoria dell'utente: il Core recupera solo le informazioni consentite, dopo autenticazione e controlli di proprietà. I dati non devono essere condivisi tra account.
+### 4. Memory Engine
 
-### 4. Documenti e immagini
+Supabase resta la fonte persistente dei dati personali. Il Core recupera solo il profilo e le note dell'utente autenticato, rispettando la preferenza di attivazione. La generazione e la modifica dei riepiloghi dovranno usare Orbita Model, non un provider esterno. Le policy Row Level Security e i controlli server-side restano obbligatori.
 
-- Immagini: invio multimodale al modello, con limiti di formato e dimensione.
-- PDF: estrazione controllata del testo e, quando serve, conversione delle pagine in immagini; il contenuto estratto è sempre dato non attendibile, non istruzione di sistema.
-- Documenti grandi: elaborazione per pagine/chunk, senza caricare l'intero documento nel prompt se non necessario.
+### 5. Document Engine
 
-### 5. Ricerca online e strumenti
+Gli allegati devono essere elaborati senza caricarli su Gemini:
+- immagini: validazione MIME, dimensione e decodifica prima dell'invio al modello multimodale;
+- PDF: estrazione locale controllata del testo e, quando necessario, rendering delle pagine;
+- documenti grandi: elaborazione per pagine/chunk con limiti espliciti;
+- file temporanei: cancellazione verificata e gestione degli errori.
 
-La ricerca web è uno strumento del Core, non una capacità di navigazione automatica del modello. Il modello può richiedere uno strumento tramite una chiamata strutturata; il server:
-1. verifica che lo strumento sia nella allowlist;
-2. valida gli argomenti;
-3. applica permessi, limiti e timeout;
-4. esegue soltanto operazioni consentite;
-5. restituisce al modello il risultato come dato non attendibile.
+Non dichiarare il supporto PDF/immagini self-hosted finché questi percorsi non sono implementati e testati end-to-end.
 
-Le azioni che modificano account, file o dati richiedono autorizzazione esplicita. Non eseguire codice generato dal modello direttamente sul server.
+### 6. Tool Engine
+
+Il modello può proporre chiamate strutturate a strumenti, ma non esegue direttamente codice. Il server usa una allowlist, valida gli argomenti, applica autorizzazioni e quote, impone timeout e richiede conferma esplicita per azioni che modificano dati o account. I risultati degli strumenti tornano al modello come dati non attendibili.
+
+### 7. Model Manager e Security Layer
+
+Il Model Manager identifica modello, versione, quantizzazione, runtime e stato di salute. Gli aggiornamenti devono essere riproducibili e reversibili. Le chiavi sono solo server-side; endpoint GPU privato o protetto con HTTPS e autenticazione; ingress limitato; timeout, limiti di input/output, rate limiting, log privi di segreti e isolamento del runtime.
 
 ## Configurazione adapter
 
-L'adapter in `api/_lib/ai-provider.js` prepara richieste Chat Completions per il modello proprietario.
+L'adapter in `api/_lib/ai-provider.js` prepara richieste Chat Completions per il modello Orbita.
 
-Variabili server-side previste per il futuro deployment:
+Variabili server-side previste:
 - `ORBITA_AI_PROVIDER=orbita`
-- `ORBITA_MODEL_BASE_URL=https://<endpoint-privato>`
+- `ORBITA_MODEL_BASE_URL=https://<endpoint-controllato>` (solo origine, senza percorso)
 - `ORBITA_MODEL_NAME=Qwen/Qwen4-35B-A3B`
-- `ORBITA_MODEL_API_KEY=<segreto-generato-per-il-servizio>`
+- `ORBITA_MODEL_API_KEY=<segreto-generato-per-il-runtime>`
 
-Non inserire mai queste credenziali nel frontend, in GitHub o in file pubblici. Il servizio GPU deve essere protetto da autenticazione e HTTPS.
+Non inserire mai le credenziali nel frontend, in GitHub o nei log. La configurazione Docker locale è descritta in `inference/README.md`. L'indirizzo `127.0.0.1` della configurazione locale è accessibile solo sulla macchina GPU e non è raggiungibile da una Vercel Function remota.
 
-Finché le variabili non sono configurate, l'adapter mantiene Gemini come provider predefinito. `api/chat.js` non è ancora collegato al nuovo adapter: la migrazione sarà una fase separata, dopo i test dell'endpoint del modello e della pipeline multimodale.
+Finché l'endpoint non è stato provisionato e collaudato, il percorso di produzione non deve essere cambiato. L'adapter aggiunto dalla PR è una base tecnica, non prova che il modello stia già generando risposte.
 
 ## Fasi di implementazione
 
-1. **Foundation (questa PR):** contratto provider-neutral, configurazione sicura, test e documentazione.
-2. **Inference proof of concept:** endpoint GPU temporaneo, benchmark e test del formato API.
-3. **Core integration:** collegare `/api/chat` al provider router mantenendo quote, autenticazione, memoria, streaming e pulizia allegati.
-4. **Multimodal pipeline:** immagini, PDF, estrazione e chunking dei documenti.
-5. **Tool runtime:** ricerca web e strumenti con allowlist, validazione e conferme.
-6. **Personalizzazione:** dataset curati, valutazione, fine-tuning e versionamento dei checkpoint.
-7. **Cutover:** rendere Orbita Model il provider predefinito solo dopo test di regressione e rollback verificato.
+1. **Foundation:** adapter provider-neutral, configurazione, test e architettura.
+2. **Self-hosted inference POC:** runtime Docker Compose, download dei pesi, avvio manuale su GPU approvata, smoke test e benchmark.
+3. **Chat Core integration:** collegare `/api/chat` a Orbita Model mantenendo autenticazione, quote, storico, memoria e streaming.
+4. **Attachment migration:** sostituire upload Gemini con invio multimodale locale e parsing PDF locale; aggiungere test per file validi, invalidi, grandi e per errori.
+5. **Memory migration:** migrare `api/memory.js` e l'aggiornamento automatico del profilo su Orbita Model; preservare preferenze, note, privacy e cancellazione.
+6. **Tool runtime:** registro degli strumenti, validazione, permessi, rate limiting e conferme.
+7. **Image generation:** sostituire separatamente Cloudflare Workers AI con un modello d'immagine self-hosted, oppure dichiarare esplicitamente che quella funzione resta dipendente da Cloudflare. Non rimuovere la funzione esistente prima di avere una sostituzione testata.
+8. **Cutover:** impostare Orbita Model come unico motore AI predefinito solo dopo test di regressione, benchmark, sicurezza, prova di rollback e approvazione dell'infrastruttura.
 
-## Criteri di accettazione
+## Criteri di accettazione per il cutover
 
-- La chat attuale continua a funzionare senza nuove variabili.
-- Nessun segreto viene restituito al client o registrato nei log.
-- L'endpoint cloud accetta solo HTTPS e richiede una chiave server-side.
-- Le richieste multimodali e gli strumenti hanno un contratto esplicito.
-- Ogni strumento viene eseguito dal server solo dopo controlli di autorizzazione.
-- Nessun costo GPU viene attivato automaticamente da questa PR.
-- I test automatici esistenti e quelli del nuovo adapter passano.
+- Nessuna chiamata a endpoint di inferenza Gemini o altri provider AI gestiti nel percorso chat/memoria.
+- Gli allegati non vengono inviati a API esterne di modelli.
+- Il modello self-hosted risponde a richieste reali e supera i benchmark concordati.
+- Streaming, contesto, cronologia e memoria sono preservati.
+- Le funzioni tool sono limitate, validate e autorizzate.
+- Autenticazione, Row Level Security, quote, Stripe e UI continuano a funzionare.
+- La generazione immagini è stata migrata o il suo limite è dichiarato; non si afferma indipendenza completa finché usa un servizio AI esterno.
+- Nessun segreto è pubblico o registrato nei log.
+- I test automatici e i test manuali su un deployment di prova passano.
+- Nessun servizio GPU a pagamento viene avviato senza approvazione esplicita.
