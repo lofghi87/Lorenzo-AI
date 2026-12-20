@@ -23,7 +23,8 @@ const files = [
   'api/create-portal-session.js',
   'api/subscription-status.js',
   'api/stripe-webhook.js',
-  'pricing.js'
+  'pricing.js',
+  'inference/smoke-test.js'
 ];
 
 for (const file of files) {
