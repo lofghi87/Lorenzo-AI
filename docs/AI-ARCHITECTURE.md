@@ -97,7 +97,7 @@ Le azioni che modificano account, file o dati richiedono autorizzazione esplicit
 L'adapter in `api/_lib/ai-provider.js` prepara richieste Chat Completions per il modello proprietario.
 
 Variabili server-side previste per il futuro deployment:
-- `ORBITA_AI_PROVIDER=lorenzo`
+- `ORBITA_AI_PROVIDER=orbita`
 - `ORBITA_MODEL_BASE_URL=https://<endpoint-privato>`
 - `ORBITA_MODEL_NAME=Qwen/Qwen4-35B-A3B`
 - `ORBITA_MODEL_API_KEY=<segreto-generato-per-il-servizio>`
