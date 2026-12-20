@@ -204,7 +204,7 @@ async function generateProfile(userId, serviceKey, instruction = '') {
   const recentContext = results[1];
   const isEdit = Boolean(instruction);
   const prompt = [
-    'Sei il modulo di riepilogo della memoria personale di Lorenzo AI.',
+    'Sei il modulo di riepilogo della memoria personale di Orbita AI.',
     'Rispondi esclusivamente con il profilo finale in italiano, testo semplice, massimo 8000 caratteri. Usa titoli brevi se aiutano la leggibilità, ma niente introduzioni o commenti sul lavoro svolto.',
     'Crea un riepilogo coerente e accurato di informazioni stabili e utili nel tempo: preferenze di risposta, interessi, studio, progetti e obiettivi.',
     'Usa soltanto fatti supportati dal profilo, dalle note o dai messaggi dell’utente. Non inventare e non presentare ipotesi come fatti. Rimuovi duplicati e preferisci correzioni più recenti esplicite dell’utente.',
