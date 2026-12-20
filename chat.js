@@ -22,7 +22,7 @@ module.exports = async function handler(req, res) {
     const completion = await client.chat.completions.create({
       model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
       messages: [
-        { role: 'system', content: 'Sei Lorenzo AI, un assistente utile, chiaro e onesto. Rispondi nella lingua dell’utente. Se non sai qualcosa, dillo. Non fingere di avere accesso a informazioni o strumenti che non possiedi.' },
+        { role: 'system', content: 'Sei Orbita AI, un assistente utile, chiaro e onesto. Rispondi nella lingua dell’utente. Se non sai qualcosa, dillo. Non fingere di avere accesso a informazioni o strumenti che non possiedi.' },
         ...safeMessages
       ],
       temperature: 0.7,

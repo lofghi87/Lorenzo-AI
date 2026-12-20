@@ -22,7 +22,7 @@ test('Markdown export preserves message order and attachment names', () => {
       { role: 'assistant', content: 'Risposta' }
     ]
   });
-  assert.ok(text.indexOf('## Tu') < text.indexOf('## Lorenzo AI'));
+  assert.ok(text.indexOf('## Tu') < text.indexOf('## Orbita AI'));
   assert.match(text, /Allegati: foto\.png/);
   assert.match(text, /Risposta/);
 });

@@ -422,7 +422,7 @@ async function renameChat(chatId) {
 async function shareChat(chatId) {
   const chat = chats.find(item => item.id === chatId);
   if (!chat) return;
-  const title = chat.title || 'Conversazione Lorenzo AI';
+  const title = chat.title || 'Conversazione Orbita AI';
   const text = LorenzoChatFeatures.toMarkdown(chat);
   try {
     if (typeof navigator.share === 'function') {
@@ -518,7 +518,7 @@ function resetImageMode() {
     imageModeBtn.classList.remove('active');
     imageModeBtn.style.borderColor = '';
   }
-  promptEl.placeholder = 'Scrivi a Lorenzo AI…';
+  promptEl.placeholder = 'Scrivi a Orbita AI…';
 }
 
 function clearSelectedAttachments() {
@@ -1051,7 +1051,7 @@ function updateAccountButton() {
   const menuEmail = $('#profileMenuEmail');
   const authAction = $('#profileAuthBtn');
   if (avatar) avatar.textContent = initials;
-  if (name) name.textContent = currentUser ? 'Account Lorenzo AI' : 'Benvenuto';
+  if (name) name.textContent = currentUser ? 'Account Orbita AI' : 'Benvenuto';
   if (menuEmail) menuEmail.textContent = email || 'Non hai effettuato l’accesso';
   if (authAction) {
     const label = authAction.querySelector('span');
@@ -1366,7 +1366,7 @@ async function renderSavedGeneratedImage(bubble, path, promptText) {
 
   const img = document.createElement('img');
   img.src = data.signedUrl;
-  img.alt = String(promptText || 'Immagine generata da Lorenzo AI').slice(0, 500);
+  img.alt = String(promptText || 'Immagine generata da Orbita AI').slice(0, 500);
   img.loading = 'lazy';
   img.decoding = 'async';
   img.style.cssText = 'display:block;width:100%;max-width:512px;height:auto;border-radius:14px;margin-top:8px';
@@ -1395,7 +1395,7 @@ function addGeneratedImage(imageData, promptText) {
 
   const img = document.createElement('img');
   img.src = imageData;
-  img.alt = promptText || 'Immagine generata da Lorenzo AI';
+  img.alt = promptText || 'Immagine generata da Orbita AI';
   img.loading = 'lazy';
   img.style.cssText =
     'display:block;width:100%;max-width:512px;height:auto;' +
@@ -1404,7 +1404,7 @@ function addGeneratedImage(imageData, promptText) {
 
   const download = document.createElement('a');
   download.href = imageData;
-  download.download = 'lorenzo-ai-immagine.' +
+  download.download = 'orbita-ai-immagine.' +
     (imageData.startsWith('data:image/jpeg') ? 'jpg' :
       imageData.startsWith('data:image/webp') ? 'webp' : 'png');
   download.textContent = 'Scarica immagine';
@@ -2002,7 +2002,7 @@ if (imageModeBtn) {
     imageModeBtn.style.borderColor = imageMode ? 'var(--accent, #8b7cff)' : '';
     promptEl.placeholder = imageMode
       ? 'Descrivi l’immagine che vuoi creare…'
-      : 'Scrivi a Lorenzo AI…';
+      : 'Scrivi a Orbita AI…';
 
     showToast(imageMode
       ? 'Modalità creazione immagini attivata.'
@@ -2261,7 +2261,7 @@ async function refreshChatUsage() {
 async function deleteAccount() {
   if (!currentUser || busy) return;
   const accepted = window.confirm(
-    'Vuoi eliminare definitivamente il tuo account Lorenzo AI? Verranno rimossi le conversazioni cloud e i file associati. Questa azione non può essere annullata.'
+    'Vuoi eliminare definitivamente il tuo account Orbita AI? Verranno rimossi le conversazioni cloud e i file associati. Questa azione non può essere annullata.'
   );
   if (!accepted) return;
 
@@ -2314,7 +2314,7 @@ function exportAllChats() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'lorenzo-ai-conversazioni.json';
+  link.download = 'orbita-ai-conversazioni.json';
   link.hidden = true;
   document.body.append(link);
   link.click();
