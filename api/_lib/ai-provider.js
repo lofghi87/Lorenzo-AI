@@ -10,7 +10,7 @@ function configurationError(message) {
 }
 
 function resolveAIProviderConfig(env = process.env) {
-  const provider = String(env.LORENZO_AI_PROVIDER || DEFAULT_PROVIDER)
+  const provider = String(env.ORBITA_AI_PROVIDER || DEFAULT_PROVIDER)
     .trim()
     .toLowerCase();
 
@@ -21,29 +21,29 @@ function resolveAIProviderConfig(env = process.env) {
     };
   }
 
-  if (provider !== 'lorenzo') {
+  if (provider !== 'orbita') {
     throw configurationError('Provider AI non supportato.');
   }
 
-  const model = String(env.LORENZO_MODEL_NAME || '').trim();
-  const apiKey = String(env.LORENZO_MODEL_API_KEY || '').trim();
-  const rawBaseUrl = String(env.LORENZO_MODEL_BASE_URL || '').trim();
+  const model = String(env.ORBITA_MODEL_NAME || '').trim();
+  const apiKey = String(env.ORBITA_MODEL_API_KEY || '').trim();
+  const rawBaseUrl = String(env.ORBITA_MODEL_BASE_URL || '').trim();
 
   if (!model) {
-    throw configurationError('Configurazione mancante: LORENZO_MODEL_NAME.');
+    throw configurationError('Configurazione mancante: ORBITA_MODEL_NAME.');
   }
   if (!apiKey) {
-    throw configurationError('Configurazione mancante: LORENZO_MODEL_API_KEY.');
+    throw configurationError('Configurazione mancante: ORBITA_MODEL_API_KEY.');
   }
   if (!rawBaseUrl) {
-    throw configurationError('Configurazione mancante: LORENZO_MODEL_BASE_URL.');
+    throw configurationError('Configurazione mancante: ORBITA_MODEL_BASE_URL.');
   }
 
   let parsedUrl;
   try {
     parsedUrl = new URL(rawBaseUrl);
   } catch {
-    throw configurationError('LORENZO_MODEL_BASE_URL non è un URL valido.');
+    throw configurationError('ORBITA_MODEL_BASE_URL non è un URL valido.');
   }
 
   const isLocalHost = ['localhost', '127.0.0.1', '::1'].includes(parsedUrl.hostname);
@@ -51,22 +51,22 @@ function resolveAIProviderConfig(env = process.env) {
     throw configurationError('Il motore Lorenzo deve usare HTTPS in ambiente cloud.');
   }
   if (parsedUrl.username || parsedUrl.password || parsedUrl.search || parsedUrl.hash) {
-    throw configurationError('LORENZO_MODEL_BASE_URL contiene componenti non consentite.');
+    throw configurationError('ORBITA_MODEL_BASE_URL contiene componenti non consentite.');
   }
   if (parsedUrl.pathname !== '/' && parsedUrl.pathname !== '') {
-    throw configurationError('LORENZO_MODEL_BASE_URL deve contenere solo origine e dominio.');
+    throw configurationError('ORBITA_MODEL_BASE_URL deve contenere solo origine e dominio.');
   }
 
   return {
-    provider: 'lorenzo',
+    provider: 'orbita',
     model,
     apiKey,
     baseUrl: parsedUrl.origin
   };
 }
 
-function buildLorenzoChatRequest(config, payload = {}) {
-  if (!config || config.provider !== 'lorenzo') {
+function buildOrbitaChatRequest(config, payload = {}) {
+  if (!config || config.provider !== 'orbita') {
     throw new TypeError('È richiesta la configurazione del provider Lorenzo.');
   }
   if (!Array.isArray(payload.messages) || payload.messages.length === 0) {
@@ -101,18 +101,18 @@ function buildLorenzoChatRequest(config, payload = {}) {
   };
 }
 
-async function requestLorenzoChat(payload, options = {}) {
+async function requestOrbitaChat(payload, options = {}) {
   const config = options.config || resolveAIProviderConfig(options.env);
-  if (config.provider !== 'lorenzo') {
-    throw new TypeError('Il provider configurato non è Lorenzo Model.');
+  if (config.provider !== 'orbita') {
+    throw new TypeError('Il provider configurato non è Orbita Model.');
   }
 
-  const request = buildLorenzoChatRequest(config, payload);
+  const request = buildOrbitaChatRequest(config, payload);
   const fetchImpl = options.fetchImpl || fetch;
   const response = await fetchImpl(request.url, request.init);
 
   if (!response.ok) {
-    const error = new Error('Il motore Lorenzo AI non è al momento disponibile.');
+    const error = new Error('Il motore Orbita AI non è al momento disponibile.');
     error.statusCode = 502;
     error.providerStatus = response.status;
     throw error;
@@ -123,6 +123,6 @@ async function requestLorenzoChat(payload, options = {}) {
 
 module.exports = {
   resolveAIProviderConfig,
-  buildLorenzoChatRequest,
-  requestLorenzoChat
+  buildOrbitaChatRequest,
+  requestOrbitaChat
 };
