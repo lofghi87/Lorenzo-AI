@@ -22,7 +22,7 @@ test('resolves a secured Orbita Model endpoint from server environment', () => {
   });
 
   assert.equal(config.provider, 'orbita');
-  assert.equal(config.model, 'Qwen/Qwen4-35B-A3B');
+  assert.equal(config.model, 'Qwen3-4B');
   assert.equal(config.baseUrl, 'https://ai.example.test');
   assert.equal(config.apiKey, 'test-secret');
 });
@@ -47,7 +47,7 @@ test('rejects missing private model credentials', () => {
 test('builds an OpenAI-compatible text and tool-capable request', () => {
   const config = {
     provider: 'orbita',
-    model: 'Qwen/Qwen4-35B-A3B',
+    model: 'Qwen3-4B',
     apiKey: 'test-secret',
     baseUrl: 'https://ai.example.test'
   };
@@ -74,7 +74,7 @@ test('builds an OpenAI-compatible text and tool-capable request', () => {
   assert.equal(request.url, 'https://ai.example.test/v1/chat/completions');
   assert.equal(request.init.method, 'POST');
   assert.equal(request.init.headers.Authorization, 'Bearer test-secret');
-  assert.equal(body.model, 'Qwen/Qwen4-35B-A3B');
+  assert.equal(body.model, 'Qwen3-4B');
   assert.equal(body.stream, true);
   assert.equal(body.max_tokens, 700);
   assert.equal(body.tools[0].function.name, 'search_web');
