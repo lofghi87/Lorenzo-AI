@@ -2,34 +2,34 @@
 
 ## Obiettivo
 
-Separare il prodotto Orbita AI da qualsiasi provider di modelli gestito da terzi. Il modello deve essere eseguito su hardware controllato dal progetto; frontend, account, cronologia, memoria, strumenti e API interne devono dipendere da un contratto applicativo interno, non da SDK o API di singoli vendor.
+Separare il prodotto Orbita AI dai provider di modelli gestiti da terzi. Il modello deve essere eseguito su hardware controllato dal progetto; frontend, account, cronologia, memoria, strumenti e API interne devono dipendere da un contratto applicativo interno, non da SDK o API di singoli vendor.
 
-L'indipendenza dal provider del modello non elimina la necessità di hardware, rete, hosting, database e software open source. Il runtime (per esempio vLLM) è un componente infrastrutturale, non un modello AI gestito da un provider.
+L'indipendenza dal provider del modello non elimina la necessità di hardware, rete, hosting, database e software open source. Il runtime (in questa fase llama.cpp) è un componente infrastrutturale, non un modello AI gestito da un provider.
 
-## Stato verificato al 20 dicembre 2026
+## Stato verificato al 22 dicembre 2026
 
 - Il frontend continua a inviare le richieste a `/api/chat`.
-- Il branch `main` usa Gemini per la chat, gli allegati e una parte dell'aggiornamento della memoria.
+- Il branch `main` usa Gemini per la chat e gli allegati.
 - `api/memory.js` usa ancora Gemini per generare o modificare il riepilogo personale.
 - `api/generate-image.js` usa Cloudflare Workers AI per la generazione delle immagini.
 - Supabase gestisce autenticazione, cronologia, Storage e dati della memoria.
 - Vercel ospita frontend e API serverless.
 - La PR #28 aggiunge un adapter per Orbita Model, test e documentazione.
-- Questa PR aggiunge una configurazione Docker Compose per avviare un runtime self-hosted Qwen4 su una macchina GPU.
-- **Non è ancora stato eseguito un modello su hardware reale e non è stata effettuata la migrazione della chat, della memoria o della generazione immagini.** Nessun endpoint GPU è stato configurato e nessun traffico produttivo è stato spostato.
+- Questa PR prepara un runtime locale llama.cpp con il modello open-weight Qwen3-4B-GGUF quantizzato Q4_K_M.
+- **Non è ancora stato eseguito un modello su hardware reale e non è stata effettuata la migrazione della chat, della memoria o della generazione immagini.** Nessun endpoint di inferenza è stato configurato e nessun traffico produttivo è stato spostato.
 
-## Modello iniziale candidato
+## Modello iniziale
 
-**Qwen/Qwen4-35B-A3B** è il candidato per la prima prova di inferenza self-hosted. È un modello open-weight: la disponibilità dei pesi permette di eseguirlo sulla propria infrastruttura senza inviare i prompt a un'API di inferenza gestita dal produttore del modello.
+**Qwen/Qwen3-4B-GGUF, quantizzazione Q4_K_M** è il candidato per la prima prova di inferenza self-hosted. La scheda del modello indica licenza Apache-2.0 e una dimensione dei pesi di circa 2,5 GB per questa quantizzazione.
 
-La configurazione di riferimento in `inference/compose.yaml` usa l'immagine vLLM dedicata a Qwen4. La ricetta BF16 documentata dal progetto richiede una GPU NVIDIA H200 da 141 GB per la configurazione di riferimento. Quantizzazione, contesto, batch, concorrenza e versione del runtime cambiano i requisiti: la compatibilità va misurata sul server effettivamente disponibile.
-
-Riferimenti:
-- Modello: https://huggingface.co/Qwen/Qwen4-35B-A3B
-- Documentazione e ricette ufficiali: https://github.com/QwenLM/Qwen4
-- Runtime vLLM: https://docs.vllm.ai/en/latest/
+È un modello linguistico testuale, non un modello multimodale per la comprensione delle immagini. La gestione delle immagini deve quindi restare disabilitata per questo percorso finché non sarà scelto e testato un modello vision adatto. I PDF potranno essere supportati solo tramite estrazione locale del testo, dopo aver implementato e testato il relativo parser.
 
 Questa fase non addestra un modello proprietario e non deve essere descritta come tale. La prima proprietà tecnologica di Orbita è il livello applicativo, l'orchestrazione, il contesto, la memoria, i permessi degli strumenti, i dati e i test. Un eventuale fine-tuning o addestramento da zero è un progetto separato con dataset autorizzati, valutazioni e budget di calcolo.
+
+Riferimenti:
+- Modello: https://huggingface.co/Qwen/Qwen3-4B-GGUF
+- Runtime e server HTTP: https://github.com/ggml-org/llama.cpp/tree/master/tools/server
+- Docker: https://github.com/ggml-org/llama.cpp/blob/master/docs/docker.md
 
 ## Architettura target
 
@@ -49,7 +49,10 @@ Vercel API
         |-- Inference adapter
               |
               v
-        Orbita Model (self-hosted GPU)
+        llama.cpp HTTP server
+              |
+              v
+        Qwen3-4B open-weight
 ```
 
 Nel percorso AI target non è previsto un fallback automatico verso Gemini, OpenAI, Claude, Groq o altri provider di inferenza gestita. Se il modello self-hosted non è disponibile, l'app deve restituire un errore chiaro e preservare la conversazione, non trasferire silenziosamente i dati a un servizio esterno.
@@ -62,7 +65,7 @@ Livello server-side che coordina validazione, contesto, memoria, strumenti, infe
 
 ### 2. Inference Engine
 
-Runtime vLLM che carica pesi open-weight sul server GPU controllato dal progetto. L'endpoint usa un contratto HTTP compatibile Chat Completions per ridurre l'accoppiamento del Core al runtime; il formato compatibile non implica l'utilizzo di OpenAI.
+Runtime llama.cpp che carica pesi GGUF sul computer o server controllato dal progetto. Il server espone un endpoint Chat Completions compatibile, così il Core resta disaccoppiato dal runtime. La compatibilità del protocollo non implica l'utilizzo di OpenAI.
 
 ### 3. Context Engine
 
@@ -75,8 +78,8 @@ Supabase resta la fonte persistente dei dati personali. Il Core recupera solo il
 ### 5. Document Engine
 
 Gli allegati devono essere elaborati senza caricarli su Gemini:
-- immagini: validazione MIME, dimensione e decodifica prima dell'invio al modello multimodale;
-- PDF: estrazione locale controllata del testo e, quando necessario, rendering delle pagine;
+- immagini: non supportate dal modello iniziale Qwen3-4B; non inviarle al modello testuale;
+- PDF: estrazione locale controllata del testo;
 - documenti grandi: elaborazione per pagine/chunk con limiti espliciti;
 - file temporanei: cancellazione verificata e gestione degli errori.
 
@@ -88,7 +91,7 @@ Il modello può proporre chiamate strutturate a strumenti, ma non esegue diretta
 
 ### 7. Model Manager e Security Layer
 
-Il Model Manager identifica modello, versione, quantizzazione, runtime e stato di salute. Gli aggiornamenti devono essere riproducibili e reversibili. Le chiavi sono solo server-side; endpoint GPU privato o protetto con HTTPS e autenticazione; ingress limitato; timeout, limiti di input/output, rate limiting, log privi di segreti e isolamento del runtime.
+Il Model Manager identifica modello, versione, quantizzazione, runtime e stato di salute. Gli aggiornamenti devono essere riproducibili e reversibili. Le chiavi sono solo server-side; endpoint GPU o CPU privato o protetto con HTTPS e autenticazione; ingress limitato; timeout, limiti di input/output, rate limiting, log privi di segreti e isolamento del runtime.
 
 ## Configurazione adapter
 
@@ -97,19 +100,25 @@ L'adapter in `api/_lib/ai-provider.js` prepara richieste Chat Completions per il
 Variabili server-side previste:
 - `ORBITA_AI_PROVIDER=orbita`
 - `ORBITA_MODEL_BASE_URL=https://<endpoint-controllato>` (solo origine, senza percorso)
-- `ORBITA_MODEL_NAME=Qwen/Qwen4-35B-A3B`
+- `ORBITA_MODEL_NAME=Qwen3-4B`
 - `ORBITA_MODEL_API_KEY=<segreto-generato-per-il-runtime>`
 
-Non inserire mai le credenziali nel frontend, in GitHub o nei log. La configurazione Docker locale è descritta in `inference/README.md`. L'indirizzo `127.0.0.1` della configurazione locale è accessibile solo sulla macchina GPU e non è raggiungibile da una Vercel Function remota.
+Per test locali, l'endpoint può essere `http://127.0.0.1:8000`. Questo indirizzo è accessibile solo dalla macchina che esegue llama.cpp e non è raggiungibile da una Vercel Function remota.
 
-Finché l'endpoint non è stato provisionato e collaudato, il percorso di produzione non deve essere cambiato. L'adapter aggiunto dalla PR è una base tecnica, non prova che il modello stia già generando risposte.
+Finché l'endpoint non è stato avviato e collaudato, il percorso di produzione non deve essere cambiato. L'adapter aggiunto dalla PR è una base tecnica, non prova che il modello stia già generando risposte.
+
+## Costi e disponibilità
+
+Il modello e il runtime open source non richiedono un canone per chiamata. L'esecuzione locale usa però CPU, RAM, spazio disco, elettricità e banda per scaricare una volta i pesi. Un computer spento non può servire richieste. Un deployment cloud sempre disponibile richiede risorse di calcolo e non può essere promesso a costo zero.
+
+La prima fase deve quindi restare locale e senza servizi GPU a pagamento. Nessun servizio a pagamento va avviato senza approvazione esplicita.
 
 ## Fasi di implementazione
 
 1. **Foundation:** adapter provider-neutral, configurazione, test e architettura.
-2. **Self-hosted inference POC:** runtime Docker Compose, download dei pesi, avvio manuale su GPU approvata, smoke test e benchmark.
+2. **Self-hosted inference POC:** runtime llama.cpp, download dei pesi GGUF, avvio manuale locale, smoke test e benchmark.
 3. **Chat Core integration:** collegare `/api/chat` a Orbita Model mantenendo autenticazione, quote, storico, memoria e streaming.
-4. **Attachment migration:** sostituire upload Gemini con invio multimodale locale e parsing PDF locale; aggiungere test per file validi, invalidi, grandi e per errori.
+4. **Attachment migration:** sostituire upload Gemini con parsing PDF locale; scegliere separatamente un modello vision prima di riattivare immagini.
 5. **Memory migration:** migrare `api/memory.js` e l'aggiornamento automatico del profilo su Orbita Model; preservare preferenze, note, privacy e cancellazione.
 6. **Tool runtime:** registro degli strumenti, validazione, permessi, rate limiting e conferme.
 7. **Image generation:** sostituire separatamente Cloudflare Workers AI con un modello d'immagine self-hosted, oppure dichiarare esplicitamente che quella funzione resta dipendente da Cloudflare. Non rimuovere la funzione esistente prima di avere una sostituzione testata.
