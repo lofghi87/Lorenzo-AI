@@ -2,38 +2,27 @@ name: orbita-inference
 
 services:
   model:
-    image: vllm/vllm-openai:qwen4
+    image: ghcr.io/ggml-org/llama.cpp:server
     restart: unless-stopped
-    shm_size: "16gb"
     command:
+      - --hf-repo
+      - Qwen/Qwen3-4B-GGUF:Q4_K_M
+      - --alias
+      - Qwen3-4B
       - --host
       - 0.0.0.0
       - --port
       - "8000"
-      - --model
-      - Qwen/Qwen4-35B-A3B
-      - --trust-remote-code
-      - --max-model-len
-      - auto
-      - --enable-auto-tool-choice
-      - --tool-call-parser
-      - qwen4
-      - --reasoning-parser
-      - qwen4
+      - --ctx-size
+      - "8192"
+      - --jinja
       - --api-key
       - ${ORBITA_MODEL_API_KEY:?Set ORBITA_MODEL_API_KEY in inference/.env}
     ports:
-      # Local-only by default. Never expose the model port directly to the Internet.
+      # Loopback only. Never expose the inference port directly to the Internet.
       - "127.0.0.1:8000:8000"
     volumes:
-      - hf-cache:/root/.cache/huggingface
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
+      - llama-cache:/root/.cache
 
 volumes:
-  hf-cache:
+  llama-cache:
