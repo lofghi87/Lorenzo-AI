@@ -2,7 +2,7 @@
 
 const baseUrl = String(process.env.ORBITA_MODEL_BASE_URL || '').trim();
 const apiKey = String(process.env.ORBITA_MODEL_API_KEY || '').trim();
-const model = String(process.env.ORBITA_MODEL_NAME || 'Qwen/Qwen4-35B-A3B').trim();
+const model = String(process.env.ORBITA_MODEL_NAME || 'Qwen3-4B').trim();
 
 if (!baseUrl || !apiKey) {
   console.error('Set ORBITA_MODEL_BASE_URL and ORBITA_MODEL_API_KEY before running this smoke test.');
