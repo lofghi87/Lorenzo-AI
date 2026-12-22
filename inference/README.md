@@ -2,77 +2,95 @@
 
 This directory contains a reproducible **self-hosted inference proof of concept** for Orbita AI. It runs open model weights on hardware controlled by the operator. It does not call Gemini, OpenAI, Claude, Groq, or a hosted model API.
 
-## Model and hardware
+## Initial model
 
-Initial candidate: `Qwen/Qwen4-35B-A3B`, an open-weight model distributed under Apache-2.0 according to its model card. The upstream vLLM recipe currently targets a single NVIDIA H200 with 141 GB of memory for the BF16 configuration. Actual requirements depend on quantization, context length, concurrency, and runtime version; do not assume that a smaller GPU will work without a benchmark.
+- Repository: `Qwen/Qwen3-4B-GGUF`
+- Quantization: `Q4_K_M`
+- Approximate weight file size: 2.5 GB
+- License shown on the model card: Apache-2.0
+- Runtime: `llama.cpp` HTTP server
+- API: OpenAI-compatible Chat Completions endpoint
 
-This is not a model trained by Orbita. It is the first self-hosted model candidate. Orbita's proprietary work is initially the inference orchestration, context, memory, tool permissions, and application layer. Training or fine-tuning a distinct Orbita model is a later project requiring authorized datasets, evaluation, and compute.
+The model is a compact, text-only starting point. The base Qwen3-4B model is not a vision model: image understanding must remain disabled until a separately evaluated multimodal model and attachment pipeline are implemented. PDF files must be parsed locally before their text can be sent to this model.
 
-## Prerequisites
+This is not a model trained by Orbita. Orbita's proprietary work is the inference orchestration, context, memory, tool permissions, and application layer. Training or fine-tuning a distinct Orbita model is a separate project requiring authorized datasets, evaluation, and compute.
 
-- Linux host with a supported NVIDIA GPU and compatible NVIDIA drivers.
-- Docker Engine and Docker Compose v2.
-- NVIDIA Container Toolkit configured for Docker.
-- Enough GPU memory and system RAM for the selected checkpoint and requested context.
-- A strong random API key for the inference endpoint.
+## Hardware expectations
 
-No GPU is started by GitHub, Vercel, or this repository. Running this Compose project consumes the hardware on the machine where the operator starts it.
+The Q4_K_M weights are approximately 2.5 GB, but the runtime also needs memory for the context, KV cache, operating system, and other processes. A machine with 8 GB of RAM may be too constrained; 16 GB or more is a more practical starting point, not a performance guarantee. CPU inference works without a dedicated GPU but may be slow. Actual suitability must be checked on the target machine.
 
-## Local deployment
+The model download is a one-time transfer of roughly the model-file size (plus runtime/container downloads). Subsequent local runs can reuse the cache. Running inference locally does not consume an external AI API quota, but it does use the computer's CPU/RAM and electricity.
 
-From the repository root, enter the inference directory:
+## Option A — Windows native install
 
-```sh
+Install the official llama.cpp package using Windows Package Manager:
+
+```powershell
+winget install llama.cpp
+```
+
+Open a new PowerShell window, then start the local server:
+
+```powershell
+llama serve -hf Qwen/Qwen3-4B-GGUF:Q4_K_M --alias Qwen3-4B --host 127.0.0.1 --port 8000 -c 8192 --jinja
+```
+
+For local-only testing this binds to loopback. Do not change the host to `0.0.0.0` or expose this port to the public Internet. For authenticated server testing, add `--api-key` with a locally generated secret and keep that secret out of Git and screenshots.
+
+## Option B — Docker Compose
+
+Prerequisites: Docker Desktop with its Linux container engine enabled.
+
+From the repository root:
+
+```powershell
 cd inference
+Copy-Item .env.example .env
 ```
 
-Then:
+Edit `.env` and replace the placeholder with a long random local test secret. Then start the server:
 
-1. Copy the example environment file: `cp .env.example .env`.
-2. Replace `ORBITA_MODEL_API_KEY` in `.env` with a long random secret. Never commit `.env`.
-3. Start the model: `docker compose up -d`.
-4. Follow startup and model-loading logs: `docker compose logs -f model`.
-5. Check the model endpoint:
-
-```sh
-curl http://127.0.0.1:8000/v1/models \
-  -H "Authorization: Bearer $ORBITA_MODEL_API_KEY"
+```powershell
+docker compose up -d
+docker compose logs -f model
 ```
 
-For a real non-streaming generation test (not just an endpoint health check), configure the same values in the shell and run:
+The first start downloads the model and can take time and disk space. The Compose configuration binds port 8000 to loopback only and persists the model cache in a Docker volume.
 
-```sh
-ORBITA_MODEL_BASE_URL=http://127.0.0.1:8000 \
-ORBITA_MODEL_API_KEY="$ORBITA_MODEL_API_KEY" \
-ORBITA_MODEL_NAME=Qwen/Qwen4-35B-A3B \
+## Local smoke test
+
+With the server running, open a second PowerShell window and set the same local test values:
+
+```powershell
+$env:ORBITA_MODEL_BASE_URL = "http://127.0.0.1:8000"
+$env:ORBITA_MODEL_API_KEY = "the-same-local-test-secret"
+$env:ORBITA_MODEL_NAME = "Qwen3-4B"
 node inference/smoke-test.js
 ```
 
-The script verifies authentication, checks that a model is loaded, sends a minimal prompt, and fails if the model returns an empty completion. It does not expose the API key. Run it only against an inference endpoint you control.
+The script verifies authentication, checks that a model is loaded, sends a real prompt, and fails if the model returns an empty completion. It does not expose the API key. Run it only against an inference endpoint you control.
 
-The first start downloads the weights and can take significant time and disk space. The Compose configuration binds port 8000 to loopback only; this deliberately prevents direct public access.
+## Connecting Vercel — not enabled by this POC
 
-## Connecting Vercel
+The local URL `http://127.0.0.1:8000` is reachable only from the same computer. A Vercel Function cannot use a developer laptop's loopback address. Connecting a remote Vercel deployment requires a separately secured, reachable HTTPS endpoint or supported private network path. Do not expose the llama.cpp port directly to the public Internet.
 
-The local URL `http://127.0.0.1:8000` is only for local testing. A Vercel Function cannot use a developer laptop's loopback address. For a real deployment, place the inference host behind a controlled HTTPS endpoint or supported private network path. Require authentication, restrict ingress, apply request/time/token limits, and do not expose the vLLM port directly to the public Internet.
-
-After the model host has been deployed and tested, configure these **server-side only** variables in the appropriate Vercel project/environment:
+The adapter expects these server-side-only variables after a secure endpoint exists:
 
 - `ORBITA_AI_PROVIDER=orbita`
-- `ORBITA_MODEL_BASE_URL=https://<your-controlled-model-host>` (origin only; no `/v1` path)
-- `ORBITA_MODEL_NAME=Qwen/Qwen4-35B-A3B`
-- `ORBITA_MODEL_API_KEY=<same-secret-as-the-inference-server>`
+- `ORBITA_MODEL_BASE_URL=https://<your-controlled-model-host>` (origin only)
+- `ORBITA_MODEL_NAME=Qwen3-4B`
+- `ORBITA_MODEL_API_KEY=<server-secret>`
 
-The application adapter appends `/v1/chat/completions`. Never place the API key in browser code, HTML, public environment variables, Git commits, screenshots, or logs.
+Never put the API key in browser code, HTML, public environment variables, Git commits, screenshots, or logs.
 
 ## Current integration status
 
 The adapter and configuration tests are in the Orbita AI Core foundation pull request. The existing `/api/chat` and `/api/memory` handlers still contain Gemini-specific code on the current production branch. This Compose file does **not** switch production traffic and does not claim that chat or memory has already migrated.
 
-The next integration stage must migrate the chat and memory handlers, preserve authentication/quotas/history/streaming, and replace the Gemini-specific attachment pipeline. In particular, image input must be converted to the model's supported multimodal format and PDF text extraction must run locally. Keep the existing production path unchanged until those regression tests pass and the inference endpoint has been provisioned and approved.
+The next integration stage must migrate chat and memory, preserve authentication/quotas/history/streaming, and replace the Gemini-specific attachment pipeline. Since this initial Qwen3-4B model is text-only, image understanding must not be advertised or routed to it. Keep the existing production path unchanged until regression tests pass and the inference endpoint has been provisioned and approved.
 
 ## References
 
-- Model card: https://huggingface.co/Qwen/Qwen4-35B-A3B
-- Official Qwen4 serving recipes: https://github.com/QwenLM/Qwen4
-- vLLM Docker deployment: https://docs.vllm.ai/en/latest/deployment/docker/
+- Model card: https://huggingface.co/Qwen/Qwen3-4B-GGUF
+- llama.cpp server documentation: https://github.com/ggml-org/llama.cpp/tree/master/tools/server
+- llama.cpp Docker documentation: https://github.com/ggml-org/llama.cpp/blob/master/docs/docker.md
