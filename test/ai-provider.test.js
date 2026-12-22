@@ -16,7 +16,7 @@ test('keeps Gemini as the unchanged default until Orbita Model is deployed', () 
 test('resolves a secured Orbita Model endpoint from server environment', () => {
   const config = resolveAIProviderConfig({
     ORBITA_AI_PROVIDER: 'orbita',
-    ORBITA_MODEL_NAME: 'Qwen/Qwen4-35B-A3B',
+    ORBITA_MODEL_NAME: 'Qwen3-4B',
     ORBITA_MODEL_API_KEY: 'test-secret',
     ORBITA_MODEL_BASE_URL: 'https://ai.example.test'
   });
@@ -44,7 +44,7 @@ test('rejects missing private model credentials', () => {
   }), /ORBITA_MODEL_API_KEY/);
 });
 
-test('builds an OpenAI-compatible multimodal and tool-capable request', () => {
+test('builds an OpenAI-compatible text and tool-capable request', () => {
   const config = {
     provider: 'orbita',
     model: 'Qwen/Qwen4-35B-A3B',
@@ -54,10 +54,7 @@ test('builds an OpenAI-compatible multimodal and tool-capable request', () => {
   const payload = {
     messages: [{
       role: 'user',
-      content: [
-        { type: 'text', text: 'Descrivi questa immagine.' },
-        { type: 'image_url', image_url: { url: 'https://files.example.test/image.jpg' } }
-      ]
+      content: 'Ciao Orbita.'
     }],
     tools: [{
       type: 'function',
@@ -81,7 +78,7 @@ test('builds an OpenAI-compatible multimodal and tool-capable request', () => {
   assert.equal(body.stream, true);
   assert.equal(body.max_tokens, 700);
   assert.equal(body.tools[0].function.name, 'search_web');
-  assert.equal(body.messages[0].content[1].type, 'image_url');
+  assert.equal(body.messages[0].content, 'Ciao Orbita.');
 });
 
 test('rejects empty message arrays before making a request', () => {
