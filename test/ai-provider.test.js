@@ -16,13 +16,13 @@ test('keeps Gemini as the unchanged default until Orbita Model is deployed', () 
 test('resolves a secured Orbita Model endpoint from server environment', () => {
   const config = resolveAIProviderConfig({
     ORBITA_AI_PROVIDER: 'orbita',
-    ORBITA_MODEL_NAME: 'Qwen3-4B',
+    ORBITA_MODEL_NAME: 'Orbita-Qwen3-1.7B',
     ORBITA_MODEL_API_KEY: 'test-secret',
     ORBITA_MODEL_BASE_URL: 'https://ai.example.test'
   });
 
   assert.equal(config.provider, 'orbita');
-  assert.equal(config.model, 'Qwen3-4B');
+  assert.equal(config.model, 'Orbita-Qwen3-1.7B');
   assert.equal(config.baseUrl, 'https://ai.example.test');
   assert.equal(config.apiKey, 'test-secret');
 });
@@ -47,7 +47,7 @@ test('rejects missing private model credentials', () => {
 test('builds an OpenAI-compatible text and tool-capable request', () => {
   const config = {
     provider: 'orbita',
-    model: 'Qwen3-4B',
+    model: 'Orbita-Qwen3-1.7B',
     apiKey: 'test-secret',
     baseUrl: 'https://ai.example.test'
   };
@@ -74,7 +74,7 @@ test('builds an OpenAI-compatible text and tool-capable request', () => {
   assert.equal(request.url, 'https://ai.example.test/v1/chat/completions');
   assert.equal(request.init.method, 'POST');
   assert.equal(request.init.headers.Authorization, 'Bearer test-secret');
-  assert.equal(body.model, 'Qwen3-4B');
+  assert.equal(body.model, 'Orbita-Qwen3-1.7B');
   assert.equal(body.stream, true);
   assert.equal(body.max_tokens, 700);
   assert.equal(body.tools[0].function.name, 'search_web');
