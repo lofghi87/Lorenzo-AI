@@ -18,7 +18,7 @@ This is not a model trained by Orbita. Orbita's proprietary work is the inferenc
 
 ## Hardware expectations
 
-The target test computer reports an Intel Core i5-10210U, 7.8 GB RAM, Intel UHD integrated graphics, and 22.1 GB free on drive C:. Qwen3-1.7B Q4_K_M is a smaller candidate than the previous 4B model, but 7.8 GB RAM is still constrained. CPU inference may be slow, Windows and other applications consume memory, and successful startup is not guaranteed. Close unnecessary applications before testing and stop if Windows becomes unstable or memory pressure is excessive. Do not download the model until the operator confirms the connection is not metered.
+Hardware suitability has not yet been verified on the target computer. Qwen3-1.7B Q4_K_M is a relatively small model, but memory is also needed by Windows, the runtime, and the context cache. CPU inference may be slow. Check the computer's CPU, RAM, GPU/VRAM, and free disk space before downloading. Do not proceed if available memory or disk space is insufficient.
 
 The model download is approximately 1.28 GB, plus the llama.cpp runtime/container downloads. Subsequent local runs can reuse the cache. Local inference uses the computer's CPU/RAM and electricity, not an external AI API quota.
 
