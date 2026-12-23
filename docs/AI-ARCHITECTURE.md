@@ -15,19 +15,19 @@ L'indipendenza dal provider del modello non elimina la necessità di hardware, r
 - Supabase gestisce autenticazione, cronologia, Storage e dati della memoria.
 - Vercel ospita frontend e API serverless.
 - La PR #28 aggiunge un adapter per Orbita Model, test e documentazione.
-- Questa PR prepara un runtime locale llama.cpp con il modello open-weight Qwen3-4B-GGUF quantizzato Q4_K_M.
+- Questa PR prepara un runtime locale llama.cpp con il modello open-weight Qwen3-1.7B-GGUF quantizzato Q4_K_M.
 - **Non è ancora stato eseguito un modello su hardware reale e non è stata effettuata la migrazione della chat, della memoria o della generazione immagini.** Nessun endpoint di inferenza è stato configurato e nessun traffico produttivo è stato spostato.
 
 ## Modello iniziale
 
-**Qwen/Qwen3-4B-GGUF, quantizzazione Q4_K_M** è il candidato per la prima prova di inferenza self-hosted. La scheda del modello indica licenza Apache-2.0 e una dimensione dei pesi di circa 2,5 GB per questa quantizzazione.
+**ggml-org/Qwen3-1.7B-GGUF, quantizzazione Q4_K_M** è il candidato per la prima prova di inferenza self-hosted. La scheda del modello indica licenza Apache-2.0 e una dimensione dei pesi di circa 1,28 GB per questa quantizzazione (Q4_K_M). Il contesto è limitato a 4096 token per contenere l'uso di memoria.
 
 È un modello linguistico testuale, non un modello multimodale per la comprensione delle immagini. La gestione delle immagini deve quindi restare disabilitata per questo percorso finché non sarà scelto e testato un modello vision adatto. I PDF potranno essere supportati solo tramite estrazione locale del testo, dopo aver implementato e testato il relativo parser.
 
 Questa fase non addestra un modello proprietario e non deve essere descritta come tale. La prima proprietà tecnologica di Orbita è il livello applicativo, l'orchestrazione, il contesto, la memoria, i permessi degli strumenti, i dati e i test. Un eventuale fine-tuning o addestramento da zero è un progetto separato con dataset autorizzati, valutazioni e budget di calcolo.
 
 Riferimenti:
-- Modello: https://huggingface.co/Qwen/Qwen3-4B-GGUF
+- Modello: https://huggingface.co/ggml-org/Qwen3-1.7B-GGUF
 - Runtime e server HTTP: https://github.com/ggml-org/llama.cpp/tree/master/tools/server
 - Docker: https://github.com/ggml-org/llama.cpp/blob/master/docs/docker.md
 
@@ -52,7 +52,7 @@ Vercel API
         llama.cpp HTTP server
               |
               v
-        Qwen3-4B open-weight
+        Qwen3-1.7B open-weight
 ```
 
 Nel percorso AI target non è previsto un fallback automatico verso Gemini, OpenAI, Claude, Groq o altri provider di inferenza gestita. Se il modello self-hosted non è disponibile, l'app deve restituire un errore chiaro e preservare la conversazione, non trasferire silenziosamente i dati a un servizio esterno.
@@ -78,7 +78,7 @@ Supabase resta la fonte persistente dei dati personali. Il Core recupera solo il
 ### 5. Document Engine
 
 Gli allegati devono essere elaborati senza caricarli su Gemini:
-- immagini: non supportate dal modello iniziale Qwen3-4B; non inviarle al modello testuale;
+- immagini: non supportate dal modello iniziale Qwen3-1.7B; non inviarle al modello testuale;
 - PDF: estrazione locale controllata del testo;
 - documenti grandi: elaborazione per pagine/chunk con limiti espliciti;
 - file temporanei: cancellazione verificata e gestione degli errori.
@@ -100,7 +100,7 @@ L'adapter in `api/_lib/ai-provider.js` prepara richieste Chat Completions per il
 Variabili server-side previste:
 - `ORBITA_AI_PROVIDER=orbita`
 - `ORBITA_MODEL_BASE_URL=https://<endpoint-controllato>` (solo origine, senza percorso)
-- `ORBITA_MODEL_NAME=Qwen3-4B`
+- `ORBITA_MODEL_NAME=Qwen3-1.7B`
 - `ORBITA_MODEL_API_KEY=<segreto-generato-per-il-runtime>`
 
 Per test locali, l'endpoint può essere `http://127.0.0.1:8000`. Questo indirizzo è accessibile solo dalla macchina che esegue llama.cpp e non è raggiungibile da una Vercel Function remota.
