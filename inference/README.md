@@ -4,26 +4,27 @@ This directory contains a reproducible **self-hosted inference proof of concept*
 
 ## Initial model
 
-- Repository: `Qwen/Qwen3-4B-GGUF`
+- Repository: `ggml-org/Qwen3-1.7B-GGUF`
 - Quantization: `Q4_K_M`
-- Approximate weight file size: 2.5 GB
-- License shown on the model card: Apache-2.0
+- Approximate weight file size: 1.28 GB
+- License: Apache-2.0 (see the model card)
 - Runtime: `llama.cpp` HTTP server
 - API: OpenAI-compatible Chat Completions endpoint
+- Configured context: 4096 tokens to reduce memory pressure on the test PC
 
-The model is a compact, text-only starting point. The base Qwen3-4B model is not a vision model: image understanding must remain disabled until a separately evaluated multimodal model and attachment pipeline are implemented. PDF files must be parsed locally before their text can be sent to this model.
+The model is text-only; image understanding is not supported. Images must not be sent to this model. PDF files require a separately implemented local text-extraction pipeline before their text can be sent to the model.
 
 This is not a model trained by Orbita. Orbita's proprietary work is the inference orchestration, context, memory, tool permissions, and application layer. Training or fine-tuning a distinct Orbita model is a separate project requiring authorized datasets, evaluation, and compute.
 
 ## Hardware expectations
 
-The Q4_K_M weights are approximately 2.5 GB, but the runtime also needs memory for the context, KV cache, operating system, and other processes. A machine with 8 GB of RAM may be too constrained; 16 GB or more is a more practical starting point, not a performance guarantee. CPU inference works without a dedicated GPU but may be slow. Actual suitability must be checked on the target machine.
+The target test computer reports an Intel Core i5-10210U, 7.8 GB RAM, Intel UHD integrated graphics, and 22.1 GB free on drive C:. Qwen3-1.7B Q4_K_M is a smaller candidate than the previous 4B model, but 7.8 GB RAM is still constrained. CPU inference may be slow, Windows and other applications consume memory, and successful startup is not guaranteed. Close unnecessary applications before testing and stop if Windows becomes unstable or memory pressure is excessive. Do not download the model until the operator confirms the connection is not metered.
 
-The model download is a one-time transfer of roughly the model-file size (plus runtime/container downloads). Subsequent local runs can reuse the cache. Running inference locally does not consume an external AI API quota, but it does use the computer's CPU/RAM and electricity.
+The model download is approximately 1.28 GB, plus the llama.cpp runtime/container downloads. Subsequent local runs can reuse the cache. Local inference uses the computer's CPU/RAM and electricity, not an external AI API quota.
 
 ## Option A — Windows native install
 
-Install the official llama.cpp package using Windows Package Manager:
+Install llama.cpp using Windows Package Manager:
 
 ```powershell
 winget install llama.cpp
@@ -32,7 +33,7 @@ winget install llama.cpp
 Open a new PowerShell window, then start the local server:
 
 ```powershell
-llama serve -hf Qwen/Qwen3-4B-GGUF:Q4_K_M --alias Qwen3-4B --host 127.0.0.1 --port 8000 -c 8192 --jinja
+llama serve -hf ggml-org/Qwen3-1.7B-GGUF:Q4_K_M --alias Orbita-Qwen3-1.7B --host 127.0.0.1 --port 8000 -c 4096 --jinja
 ```
 
 For local-only testing this binds to loopback. Do not change the host to `0.0.0.0` or expose this port to the public Internet. For authenticated server testing, add `--api-key` with a locally generated secret and keep that secret out of Git and screenshots.
@@ -55,7 +56,7 @@ docker compose up -d
 docker compose logs -f model
 ```
 
-The first start downloads the model and can take time and disk space. The Compose configuration binds port 8000 to loopback only and persists the model cache in a Docker volume.
+The first start downloads the model. The Compose configuration binds port 8000 to loopback only and persists the model cache in a Docker volume.
 
 ## Local smoke test
 
@@ -64,7 +65,7 @@ With the server running, open a second PowerShell window and set the same local 
 ```powershell
 $env:ORBITA_MODEL_BASE_URL = "http://127.0.0.1:8000"
 $env:ORBITA_MODEL_API_KEY = "the-same-local-test-secret"
-$env:ORBITA_MODEL_NAME = "Qwen3-4B"
+$env:ORBITA_MODEL_NAME = "Orbita-Qwen3-1.7B"
 node inference/smoke-test.js
 ```
 
@@ -78,7 +79,7 @@ The adapter expects these server-side-only variables after a secure endpoint exi
 
 - `ORBITA_AI_PROVIDER=orbita`
 - `ORBITA_MODEL_BASE_URL=https://<your-controlled-model-host>` (origin only)
-- `ORBITA_MODEL_NAME=Qwen3-4B`
+- `ORBITA_MODEL_NAME=Orbita-Qwen3-1.7B`
 - `ORBITA_MODEL_API_KEY=<server-secret>`
 
 Never put the API key in browser code, HTML, public environment variables, Git commits, screenshots, or logs.
@@ -87,10 +88,10 @@ Never put the API key in browser code, HTML, public environment variables, Git c
 
 The adapter and configuration tests are in the Orbita AI Core foundation pull request. The existing `/api/chat` and `/api/memory` handlers still contain Gemini-specific code on the current production branch. This Compose file does **not** switch production traffic and does not claim that chat or memory has already migrated.
 
-The next integration stage must migrate chat and memory, preserve authentication/quotas/history/streaming, and replace the Gemini-specific attachment pipeline. Since this initial Qwen3-4B model is text-only, image understanding must not be advertised or routed to it. Keep the existing production path unchanged until regression tests pass and the inference endpoint has been provisioned and approved.
+The next integration stage must migrate chat and memory, preserve authentication/quotas/history/streaming, and replace the Gemini-specific attachment pipeline. Since Qwen3-1.7B is text-only, image understanding must not be advertised or routed to it. Keep the existing production path unchanged until regression tests pass and the inference endpoint has been provisioned and approved.
 
 ## References
 
-- Model card: https://huggingface.co/Qwen/Qwen3-4B-GGUF
+- Model card and file size: https://huggingface.co/ggml-org/Qwen3-1.7B-GGUF
 - llama.cpp server documentation: https://github.com/ggml-org/llama.cpp/tree/master/tools/server
 - llama.cpp Docker documentation: https://github.com/ggml-org/llama.cpp/blob/master/docs/docker.md
