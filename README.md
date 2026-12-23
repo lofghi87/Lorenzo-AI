@@ -4,7 +4,7 @@ Orbita AI è un assistente web con conversazioni in streaming, analisi di immagi
 
 ## Stato del motore AI
 
-La migrazione verso un motore self-hosted è in corso. Il branch di questa Pull Request include una prima base di architettura provider-neutral, un adapter per un runtime controllato dal progetto e una configurazione Docker Compose per testare Qwen4 con vLLM su hardware GPU.
+La migrazione verso un motore self-hosted è in corso. Il branch di questa Pull Request include una prima base di architettura provider-neutral, un adapter per un runtime controllato dal progetto e una configurazione Docker Compose per testare Qwen3-1.7B in formato GGUF con llama.cpp, inizialmente in locale su CPU.
 
 **La migrazione non è ancora completata:** il percorso produttivo di `api/chat.js` e `api/memory.js` continua a contenere chiamate Gemini. La generazione di immagini in `api/generate-image.js` continua a usare Cloudflare Workers AI. Non è stato avviato alcun server GPU e il traffico produttivo non è stato spostato. Non rimuovere le credenziali Gemini o Cloudflare finché le rispettive funzioni non sono state migrate e testate.
 
