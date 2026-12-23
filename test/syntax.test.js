@@ -17,12 +17,14 @@ const files = [
   'api/generate-image.js',
   'api/image-quota.js',
   'api/_lib/billing.js',
+  'api/_lib/ai-provider.js',
   'api/billing-config.js',
   'api/create-checkout-session.js',
   'api/create-portal-session.js',
   'api/subscription-status.js',
   'api/stripe-webhook.js',
-  'pricing.js'
+  'pricing.js',
+  'inference/smoke-test.js'
 ];
 
 for (const file of files) {

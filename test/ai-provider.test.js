@@ -1,0 +1,119 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const {
+  resolveAIProviderConfig,
+  buildOrbitaChatRequest,
+  requestOrbitaChat
+} = require('../api/_lib/ai-provider');
+
+test('keeps Gemini as the unchanged default until Orbita Model is deployed', () => {
+  const config = resolveAIProviderConfig({});
+  assert.equal(config.provider, 'gemini');
+  assert.equal(config.model, 'gemini-3.5-flash-lite');
+});
+
+test('resolves a secured Orbita Model endpoint from server environment', () => {
+  const config = resolveAIProviderConfig({
+    ORBITA_AI_PROVIDER: 'orbita',
+    ORBITA_MODEL_NAME: 'Orbita-Qwen3-1.7B',
+    ORBITA_MODEL_API_KEY: 'test-secret',
+    ORBITA_MODEL_BASE_URL: 'https://ai.example.test'
+  });
+
+  assert.equal(config.provider, 'orbita');
+  assert.equal(config.model, 'Orbita-Qwen3-1.7B');
+  assert.equal(config.baseUrl, 'https://ai.example.test');
+  assert.equal(config.apiKey, 'test-secret');
+});
+
+test('rejects a remote non-HTTPS model endpoint', () => {
+  assert.throws(() => resolveAIProviderConfig({
+    ORBITA_AI_PROVIDER: 'orbita',
+    ORBITA_MODEL_NAME: 'test-model',
+    ORBITA_MODEL_API_KEY: 'test-secret',
+    ORBITA_MODEL_BASE_URL: 'http://ai.example.test'
+  }), /HTTPS/);
+});
+
+test('rejects missing private model credentials', () => {
+  assert.throws(() => resolveAIProviderConfig({
+    ORBITA_AI_PROVIDER: 'orbita',
+    ORBITA_MODEL_NAME: 'test-model',
+    ORBITA_MODEL_BASE_URL: 'https://ai.example.test'
+  }), /ORBITA_MODEL_API_KEY/);
+});
+
+test('builds an OpenAI-compatible text and tool-capable request', () => {
+  const config = {
+    provider: 'orbita',
+    model: 'Orbita-Qwen3-1.7B',
+    apiKey: 'test-secret',
+    baseUrl: 'https://ai.example.test'
+  };
+  const payload = {
+    messages: [{
+      role: 'user',
+      content: 'Ciao Orbita.'
+    }],
+    tools: [{
+      type: 'function',
+      function: {
+        name: 'search_web',
+        description: 'Search public web pages',
+        parameters: { type: 'object', properties: {} }
+      }
+    }],
+    stream: true,
+    maxTokens: 700
+  };
+
+  const request = buildOrbitaChatRequest(config, payload);
+  const body = JSON.parse(request.init.body);
+
+  assert.equal(request.url, 'https://ai.example.test/v1/chat/completions');
+  assert.equal(request.init.method, 'POST');
+  assert.equal(request.init.headers.Authorization, 'Bearer test-secret');
+  assert.equal(body.model, 'Orbita-Qwen3-1.7B');
+  assert.equal(body.stream, true);
+  assert.equal(body.max_tokens, 700);
+  assert.equal(body.tools[0].function.name, 'search_web');
+  assert.equal(body.messages[0].content, 'Ciao Orbita.');
+});
+
+test('rejects empty message arrays before making a request', () => {
+  const config = {
+    provider: 'orbita',
+    model: 'test-model',
+    apiKey: 'test-secret',
+    baseUrl: 'https://ai.example.test'
+  };
+
+  assert.throws(() => buildOrbitaChatRequest(config, { messages: [] }), /almeno un messaggio/);
+});
+
+test('does not expose upstream response bodies when model requests fail', async () => {
+  const config = {
+    provider: 'orbita',
+    model: 'test-model',
+    apiKey: 'test-secret',
+    baseUrl: 'https://ai.example.test'
+  };
+
+  await assert.rejects(
+    requestOrbitaChat({ messages: [{ role: 'user', content: 'Ciao' }] }, {
+      config,
+      fetchImpl: async () => ({
+        ok: false,
+        status: 401,
+        async text() { return 'private upstream detail'; }
+      })
+    }),
+    error => {
+      assert.equal(error.statusCode, 502);
+      assert.equal(error.providerStatus, 401);
+      assert.doesNotMatch(error.message, /private upstream detail/);
+      return true;
+    }
+  );
+});
